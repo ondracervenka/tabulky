@@ -8,6 +8,11 @@
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- FIREBASE SDK (COMPAT PRO SNADNÉ POUŽITÍ V HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <style>
     * { -webkit-tap-highlight-color: transparent; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -19,7 +24,22 @@
   <div id="root"></div>
 
   <script type="text/babel">
-    const { useState, useEffect, useMemo } = React;
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    // --- INICIALIZACE FIREBASE ---
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqKZul7o5a43_UHkr_u1iZGKY3BbTOP80",
+      authDomain: "kaloricke-tabulky-1acc8.firebaseapp.com",
+      projectId: "kaloricke-tabulky-1acc8",
+      storageBucket: "kaloricke-tabulky-1acc8.firebasestorage.app",
+      messagingSenderId: "363287460045",
+      appId: "1:363287460045:web:2257b1cb5f82ff6b1a9184"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
 
     // --- IKONY ---
     const Icon = ({ path, className = "w-5 h-5" }) => (
@@ -50,7 +70,10 @@
       Refresh: (p) => <Icon {...p} path={<><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></>} />,
       Lock: (p) => <Icon {...p} path={<><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></>} />,
       Heart: (p) => <Icon {...p} path={<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>} />,
-      Chef: (p) => <Icon {...p} path={<><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></>} />
+      Chef: (p) => <Icon {...p} path={<><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></>} />,
+      Key: (p) => <Icon {...p} path={<><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></>} />,
+      Globe: (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></>} />,
+      Cloud: (p) => <Icon {...p} path={<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>} />
     };
 
     // --- UŽIVATELÉ ---
@@ -67,7 +90,7 @@
       { id: "f3", name: "Ovesné vločky jemné", kcal: 372, p: 13.5, c: 58.7, f: 7.0, fib: 10.1, sug: 1.1, salt: 0.02 },
       { id: "f4", name: "Tvaroh polotučný (Pilos)", kcal: 105, p: 12.0, c: 4.0, f: 4.2, fib: 0, sug: 4.0, salt: 0.1 },
       { id: "f5", name: "Tvaroh odtučněný", kcal: 68, p: 12.3, c: 4.1, f: 0.3, fib: 0, sug: 4.1, salt: 0.1 },
-      { id: "f6", name: "Rýže jasmínová (suchá)", kcal: 354, p: 7.2, c: 78.5, f: 0.6, fib: 1.4, fib: 1.4, sug: 0.2, salt: 0.01 },
+      { id: "f6", name: "Rýže jasmínová (suchá)", kcal: 354, p: 7.2, c: 78.5, f: 0.6, fib: 1.4, sug: 0.2, salt: 0.01 },
       { id: "f7", name: "Brambory vařené", kcal: 77, p: 2.0, c: 17.5, f: 0.1, fib: 1.8, sug: 0.8, salt: 0.02 },
       { id: "f8", name: "Banán", kcal: 89, p: 1.1, c: 22.8, f: 0.3, fib: 2.6, sug: 12.2, salt: 0.01 },
       { id: "f9", name: "Jablko", kcal: 52, p: 0.3, c: 13.8, f: 0.2, fib: 2.4, sug: 10.4, salt: 0.01 },
@@ -91,95 +114,6 @@
       { id: "f27", name: "Arašídové máslo 100%", kcal: 598, p: 25.8, c: 16.1, f: 49.2, fib: 8.5, sug: 6.2, salt: 0.02 },
       { id: "f28", name: "Hovězí zadní libové", kcal: 135, p: 21.8, c: 0, f: 4.8, fib: 0, sug: 0, salt: 0.16 }
     ];
-
-    // --- CHYTRÝ AI SIMULÁTOR / GENERÁTOR VARIANT POTRAVIN ---
-    function generateFoodVariantsAI(query) {
-      const q = query.trim();
-      const lower = q.toLowerCase();
-      if (!q) return [];
-
-      // Speciální známé české produkty a varianty
-      const presets = [
-        {
-          match: ["prejt"],
-          items: [
-            { name: "Prejt zabijačkový světlý (klasický)", kcal: 315, p: 13.5, c: 12.0, f: 24.0, fib: 0.8, sug: 1.1, salt: 1.9 },
-            { name: "Prejt jelitový tmavý", kcal: 295, p: 14.2, c: 13.5, f: 20.5, fib: 1.1, sug: 1.2, salt: 2.0 },
-            { name: "Prejt Globus řeznictví (pečený)", kcal: 328, p: 14.0, c: 11.5, f: 25.2, fib: 0.7, sug: 1.0, salt: 1.85 },
-            { name: "Prejt Pikok (Lidl)", kcal: 308, p: 13.0, c: 12.8, f: 22.8, fib: 0.9, sug: 1.3, salt: 1.95 },
-            { name: "Prejt jitrnicový domácí", kcal: 335, p: 13.8, c: 10.5, f: 26.5, fib: 0.6, sug: 0.9, salt: 1.8 },
-            { name: "Prejt z krůtího masa (odlehčený)", kcal: 215, p: 16.5, c: 11.0, f: 11.5, fib: 0.8, sug: 1.0, salt: 1.7 }
-          ]
-        },
-        {
-          match: ["tlačenk", "tlacenk"],
-          items: [
-            { name: "Tlačenka světlá vepřová (řeznictví)", kcal: 212, p: 18.5, c: 1.2, f: 14.8, fib: 0, sug: 0.5, salt: 2.1 },
-            { name: "Tlačenka tmavá zabijačková", kcal: 238, p: 17.2, c: 2.1, f: 17.9, fib: 0, sug: 0.8, salt: 2.2 },
-            { name: "Tlačenka kuřecí / drůbeží", kcal: 128, p: 17.8, c: 1.5, f: 5.6, fib: 0, sug: 0.6, salt: 1.8 },
-            { name: "Tlačenka Pikok (Lidl)", kcal: 205, p: 18.0, c: 1.4, f: 14.2, fib: 0, sug: 0.6, salt: 2.05 },
-            { name: "Tlačenka Globus výběrová", kcal: 220, p: 19.1, c: 1.0, f: 15.5, fib: 0, sug: 0.4, salt: 1.95 }
-          ]
-        },
-        {
-          match: ["pilos", "pudink", "protein"],
-          items: [
-            { name: "Pilos High Protein Pudding čokoláda (Lidl)", kcal: 76, p: 10.0, c: 5.5, f: 1.5, fib: 0.6, sug: 4.2, salt: 0.14 },
-            { name: "Pilos High Protein Pudding vanilka (Lidl)", kcal: 75, p: 10.0, c: 5.4, f: 1.4, fib: 0.1, sug: 4.3, salt: 0.14 },
-            { name: "Pilos High Protein Pudding karamel (Lidl)", kcal: 77, p: 10.0, c: 5.8, f: 1.5, fib: 0.1, sug: 4.5, salt: 0.18 },
-            { name: "Ehrmann High Protein Pudding čokoláda", kcal: 76, p: 10.0, c: 5.3, f: 1.5, fib: 0.5, sug: 4.0, salt: 0.15 },
-            { name: "Milbona High Protein Mousse čokoláda", kcal: 92, p: 10.0, c: 6.2, f: 2.9, fib: 0.7, sug: 4.8, salt: 0.16 }
-          ]
-        },
-        {
-          match: ["svíčkov", "svickov"],
-          items: [
-            { name: "Svíčková na smetaně (klasická, omáčka + maso)", kcal: 168, p: 9.8, c: 8.5, f: 10.5, fib: 1.2, sug: 4.2, salt: 1.1 },
-            { name: "Svíčková odlehčená (s jogurtem a zeleninou)", kcal: 112, p: 11.2, c: 7.4, f: 4.1, fib: 1.5, sug: 3.5, salt: 0.95 },
-            { name: "Svíčková s houskovým knedlíkem (komplet porce)", kcal: 195, p: 8.5, c: 22.0, f: 7.8, fib: 1.4, sug: 3.1, salt: 1.15 },
-            { name: "Svíčková hotovka (chlazená)", kcal: 175, p: 8.2, c: 16.5, f: 8.4, fib: 1.1, sug: 3.8, salt: 1.3 }
-          ]
-        },
-        {
-          match: ["guláš", "gulas"],
-          items: [
-            { name: "Hovězí guláš hospodský (bez přílohy)", kcal: 145, p: 12.5, c: 6.2, f: 7.8, fib: 1.1, sug: 2.1, salt: 1.35 },
-            { name: "Segedínský guláš se smetanou", kcal: 178, p: 9.2, c: 7.5, f: 12.4, fib: 1.6, sug: 2.8, salt: 1.45 },
-            { name: "Krůtí guláš fitness", kcal: 102, p: 14.8, c: 5.5, f: 2.4, fib: 1.2, sug: 1.9, salt: 1.1 },
-            { name: "Bramborový guláš s uzeninou", kcal: 115, p: 4.8, c: 13.5, f: 4.6, fib: 1.8, sug: 2.0, salt: 1.25 }
-          ]
-        }
-      ];
-
-      for (const p of presets) {
-        if (p.match.some(m => lower.includes(m))) {
-          return p.items.map((it, idx) => ({ ...it, id: `ai_${Date.now()}_${idx}` }));
-        }
-      }
-
-      // Obecný inteligentní odhad s 5 konkrétními variantami pro jakýkoliv dotaz
-      let base = { kcal: 185, p: 11, c: 18, f: 7.5, fib: 1.8, sug: 3.5, salt: 0.9 };
-      if (lower.includes("sýr") || lower.includes("syr") || lower.includes("hermelín") || lower.includes("niva")) {
-        base = { kcal: 310, p: 21, c: 1.5, f: 24, fib: 0, sug: 1.0, salt: 1.8 };
-      } else if (lower.includes("klobás") || lower.includes("párek") || lower.includes("salám") || lower.includes("slanina")) {
-        base = { kcal: 295, p: 15, c: 2.0, f: 25, fib: 0, sug: 1.0, salt: 2.3 };
-      } else if (lower.includes("čokolád") || lower.includes("sušenk") || lower.includes("dort") || lower.includes("koláč")) {
-        base = { kcal: 445, p: 6.5, c: 56, f: 21, fib: 3.2, sug: 34, salt: 0.35 };
-      } else if (lower.includes("ryb") || lower.includes("kapr") || lower.includes("pstruh") || lower.includes("tresk")) {
-        base = { kcal: 135, p: 19.5, c: 0.5, f: 6.0, fib: 0, sug: 0, salt: 0.25 };
-      } else if (lower.includes("pečiv") || lower.includes("rohlík") || lower.includes("housk") || lower.includes("baget")) {
-        base = { kcal: 275, p: 8.8, c: 52, f: 3.2, fib: 3.5, sug: 2.8, salt: 1.3 };
-      }
-
-      const cap = q.charAt(0).toUpperCase() + q.slice(1);
-      return [
-        { id: `ai_${Date.now()}_1`, name: `${cap} – klasický / standardní`, ...base },
-        { id: `ai_${Date.now()}_2`, name: `${cap} – domácí / řeznický`, kcal: Math.round(base.kcal * 1.08), p: +(base.p * 1.05).toFixed(1), c: +(base.c * 0.95).toFixed(1), f: +(base.f * 1.12).toFixed(1), fib: base.fib, sug: base.sug, salt: +(base.salt * 0.95).toFixed(2) },
-        { id: `ai_${Date.now()}_3`, name: `${cap} – odlehčený / fitness verze`, kcal: Math.round(base.kcal * 0.76), p: +(base.p * 1.15).toFixed(1), c: +(base.c * 0.85).toFixed(1), f: +(base.f * 0.55).toFixed(1), fib: +(base.fib * 1.2).toFixed(1), sug: +(base.sug * 0.7).toFixed(1), salt: +(base.salt * 0.85).toFixed(2) },
-        { id: `ai_${Date.now()}_4`, name: `${cap} – Pikok / privátní značka`, kcal: Math.round(base.kcal * 0.98), p: +(base.p * 0.96).toFixed(1), c: +(base.c * 1.04).toFixed(1), f: +(base.f * 0.98).toFixed(1), fib: base.fib, sug: base.sug, salt: +(base.salt * 1.05).toFixed(2) },
-        { id: `ai_${Date.now()}_5`, name: `${cap} – Globus / výběrový`, kcal: Math.round(base.kcal * 1.03), p: +(base.p * 1.08).toFixed(1), c: +(base.c * 0.96).toFixed(1), f: +(base.f * 1.02).toFixed(1), fib: base.fib, sug: base.sug, salt: base.salt }
-      ];
-    }
 
     // --- VESTAVĚNÉ RECEPTY ---
     const INITIAL_RECIPES = [
@@ -293,37 +227,388 @@
           { name: "Rajčata", grams: 100 }
         ],
         instructions: "Slitého tuňáka promíchejte s cottage sýrem, přidejte vařené vejce a nakrájená rajčata. Lehce opepřete."
-      },
-      {
-        id: "r9",
-        name: "Vepřová panenka s celozrnnými těstovinami",
-        mealTypes: ["lunch", "dinner"],
-        categories: ["hodně bílkovin", "česká klasika ale zdravě"],
-        kcal: 530, p: 45, c: 52, f: 14, fib: 7.0, sug: 3.0, salt: 0.9,
-        ingredients: [
-          { name: "Vepřová panenka", grams: 160 },
-          { name: "Těstoviny celozrnné (suché)", grams: 70 },
-          { name: "Olivový olej extra panenský", grams: 5 },
-          { name: "Rajčata", grams: 100 }
-        ],
-        instructions: "Medailonky z vepřové panenky zprudka zatáhněte na oleji (3 minuty z každé strany), nechte odpočinout a podávejte s celozrnnými těstovinami."
-      },
-      {
-        id: "r10",
-        name: "Domácí burger s hovězím masem a hranolky (Cheat Day)",
-        mealTypes: ["lunch", "dinner"],
-        categories: ["cheat day", "hodně bílkovin"],
-        kcal: 790, p: 46, c: 68, f: 36, fib: 4.5, sug: 8.5, salt: 2.4,
-        ingredients: [
-          { name: "Hovězí zadní libové", grams: 180 },
-          { name: "Chléb žitno-pšeničný Šumava", grams: 100 },
-          { name: "Eidam 30%", grams: 40 },
-          { name: "Brambory vařené", grams: 180 },
-          { name: "Olivový olej extra panenský", grams: 12 }
-        ],
-        instructions: "Z mletého hovězího vytvarujte burger, opečte na pánvi, zapečte se sýrem a podávejte s opečenými bramborami."
       }
     ];
+
+    // --- INTELIGENTNÍ AI ENGINE ---
+    async function callGeminiJSON(apiKey, promptText, useSearch = false, imageBase64 = null, imageMime = "image/jpeg") {
+      if (!apiKey || !apiKey.trim()) return null;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const parts = [{ text: promptText }];
+      if (imageBase64) {
+        parts.push({ inlineData: { mimeType: imageMime, data: imageBase64 } });
+      }
+      const body = {
+        contents: [{ parts }],
+        generationConfig: {
+          temperature: 0.4,
+          responseMimeType: "application/json"
+        }
+      };
+      if (useSearch) {
+        body.tools = [{ google_search: {} }];
+      }
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        throw new Error(`API chyba (${res.status})`);
+      }
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+      const cleaned = rawText.replace(/```json\s*/gi, "").replace(/```/g, "").trim();
+      return JSON.parse(cleaned);
+    }
+
+    async function searchFoodsSmart(query, apiKey) {
+      const q = query.trim();
+      if (!q) return [];
+
+      if (apiKey && apiKey.trim()) {
+        try {
+          const prompt = `Jsi expert na výživu a české kalorické tabulky. Uživatel hledá potravinu nebo jídlo: "${q}".
+Vyhledej reálné nutriční hodnoty na 100 g (použij Google Search pro reálné nutriční tabulky výrobků, fastfoodů jako KFC/McDonald's nebo českých obchodů, pokud jde o konkrétní produkt).
+DŮLEŽITÉ: Uvažuj logicky podle typu potraviny!
+- Pokud jde o fastfood (např. KFC, McDonald's, Burger King), vrať reálné produkty z menu (např. KFC Zinger, KFC Twister, KFC Grander, KFC Strips, KFC Kentucky Gold...) – NIKDY nevymýšlej nesmysly jako "KFC z Globusu" nebo "KFC Pikok".
+- Pokud jde o běžnou potravinu nebo uzeninu/mléčný výrobek (např. prejt, tlačenka, tvaroh, šunka, pudink), vrať reálné existující varianty a značky prodávané v ČR (např. Pilos, Madeta, Kostelecké uzeniny, Globus řeznictví, domácí...).
+- Pokud jde o základní surovinu (např. jablko, brambory, hovězí maso), vrať její reálné úpravy (syrové, vařené, pečené, různé druhy).
+
+Vrať JSON pole 5 až 7 reálných položek v tomto přesném formátu:
+[
+  { "name": "Přesný reálný název položky", "kcal": 240, "p": 15.5, "c": 22.0, "f": 9.8, "fib": 1.2, "sug": 3.5, "salt": 1.4 }
+]`;
+          const aiRes = await callGeminiJSON(apiKey, prompt, true);
+          if (Array.isArray(aiRes) && aiRes.length > 0) {
+            return aiRes.map((it, i) => ({
+              id: `ai_${Date.now()}_${i}`,
+              name: String(it.name || q),
+              kcal: Number(it.kcal) || 0,
+              p: Number(it.p) || 0,
+              c: Number(it.c) || 0,
+              f: Number(it.f) || 0,
+              fib: Number(it.fib) || 0,
+              sug: Number(it.sug) || 0,
+              salt: Number(it.salt) || 0,
+              source: "AI + Web"
+            }));
+          }
+        } catch (err) {
+          console.warn("AI API fallback:", err);
+        }
+      }
+
+      const lower = q.toLowerCase();
+      const knowledgeBase = [
+        { tags: ["kfc", "zinger", "grander", "twister", "strips", "chicken burger"], items: [
+          { name: "KFC Zinger Burger (100 g)", kcal: 248, p: 13.8, c: 22.4, f: 11.2, fib: 1.5, sug: 3.1, salt: 1.45 },
+          { name: "KFC Grander Burger (100 g)", kcal: 256, p: 14.5, c: 20.8, f: 12.6, fib: 1.4, sug: 3.8, salt: 1.52 },
+          { name: "KFC Longer (100 g)", kcal: 242, p: 13.2, c: 26.5, f: 8.9, fib: 1.6, sug: 3.4, salt: 1.35 },
+          { name: "KFC Twister klasický (100 g)", kcal: 235, p: 11.8, c: 23.0, f: 10.4, fib: 1.5, sug: 2.6, salt: 1.28 },
+          { name: "KFC Hot & Spicy Strips (100 g)", kcal: 274, p: 19.6, c: 16.5, f: 14.2, fib: 0.9, sug: 0.4, salt: 1.65 },
+          { name: "KFC Kentucky Gold Grander (100 g)", kcal: 268, p: 14.1, c: 21.5, f: 13.8, fib: 1.3, sug: 4.5, salt: 1.60 }
+        ]},
+        { tags: ["mcdonald", "mc", "big mac", "cheeseburger", "mcchicken", "nuggets"], items: [
+          { name: "McDonald's McChicken (100 g)", kcal: 236, p: 10.5, c: 24.8, f: 10.2, fib: 1.4, sug: 3.2, salt: 1.25 },
+          { name: "McDonald's Big Mac (100 g)", kcal: 257, p: 12.2, c: 20.5, f: 13.8, fib: 1.6, sug: 4.1, salt: 1.15 },
+          { name: "McDonald's Cheeseburger (100 g)", kcal: 263, p: 13.4, c: 26.0, f: 11.5, fib: 1.5, sug: 5.8, salt: 1.42 },
+          { name: "McDonald's Chicken McNuggets (100 g)", kcal: 259, p: 15.6, c: 16.2, f: 14.5, fib: 0.8, sug: 0.5, salt: 1.30 }
+        ]},
+        { tags: ["burger", "hamburg", "cheeseburg"], items: [
+          { name: "Kuřecí burger křupavý (restaurace / fastfood)", kcal: 245, p: 13.5, c: 23.0, f: 10.8, fib: 1.4, sug: 3.2, salt: 1.4 },
+          { name: "Hovězí burger s čedarem (restaurace)", kcal: 268, p: 15.2, c: 19.5, f: 14.2, fib: 1.3, sug: 3.6, salt: 1.35 },
+          { name: "Domácí kuřecí burger v celozrnné bulce", kcal: 178, p: 16.8, c: 18.5, f: 4.1, fib: 2.4, sug: 2.2, salt: 0.95 },
+          { name: "Trhaný vepřový burger (Pulled Pork)", kcal: 242, p: 14.0, c: 22.5, f: 10.5, fib: 1.2, sug: 5.5, salt: 1.45 }
+        ]},
+        { tags: ["prejt"], items: [
+          { name: "Prejt zabijačkový světlý (řeznictví)", kcal: 315, p: 13.5, c: 12.0, f: 24.0, fib: 0.8, sug: 1.1, salt: 1.9 },
+          { name: "Prejt jelitový tmavý", kcal: 295, p: 14.2, c: 13.5, f: 20.5, fib: 1.1, sug: 1.2, salt: 2.0 },
+          { name: "Prejt Globus řeznictví (pečený)", kcal: 328, p: 14.0, c: 11.5, f: 25.2, fib: 0.7, sug: 1.0, salt: 1.85 },
+          { name: "Prejt Pikok (Lidl)", kcal: 308, p: 13.0, c: 12.8, f: 22.8, fib: 0.9, sug: 1.3, salt: 1.95 },
+          { name: "Prejt jitrnicový domácí", kcal: 335, p: 13.8, c: 10.5, f: 26.5, fib: 0.6, sug: 0.9, salt: 1.8 }
+        ]},
+        { tags: ["tlačenk", "tlacenk"], items: [
+          { name: "Tlačenka světlá vepřová (řeznictví)", kcal: 212, p: 18.5, c: 1.2, f: 14.8, fib: 0, sug: 0.5, salt: 2.1 },
+          { name: "Tlačenka tmavá zabijačková", kcal: 238, p: 17.2, c: 2.1, f: 17.9, fib: 0, sug: 0.8, salt: 2.2 },
+          { name: "Tlačenka kuřecí / drůbeží", kcal: 128, p: 17.8, c: 1.5, f: 5.6, fib: 0, sug: 0.6, salt: 1.8 },
+          { name: "Tlačenka Pikok (Lidl)", kcal: 205, p: 18.0, c: 1.4, f: 14.2, fib: 0, sug: 0.6, salt: 2.05 },
+          { name: "Tlačenka Globus výběrová", kcal: 220, p: 19.1, c: 1.0, f: 15.5, fib: 0, sug: 0.4, salt: 1.95 }
+        ]},
+        { tags: ["pilos", "pudink", "ehrmann", "protein"], items: [
+          { name: "Pilos High Protein Pudding čokoláda (Lidl)", kcal: 76, p: 10.0, c: 5.5, f: 1.5, fib: 0.6, sug: 4.2, salt: 0.14 },
+          { name: "Pilos High Protein Pudding vanilka (Lidl)", kcal: 75, p: 10.0, c: 5.4, f: 1.4, fib: 0.1, sug: 4.3, salt: 0.14 },
+          { name: "Pilos High Protein Pudding karamel (Lidl)", kcal: 77, p: 10.0, c: 5.8, f: 1.5, fib: 0.1, sug: 4.5, salt: 0.18 },
+          { name: "Ehrmann High Protein Pudding čokoláda", kcal: 76, p: 10.0, c: 5.3, f: 1.5, fib: 0.5, sug: 4.0, salt: 0.15 },
+          { name: "Milbona High Protein Mousse čokoláda", kcal: 92, p: 10.0, c: 6.2, f: 2.9, fib: 0.7, sug: 4.8, salt: 0.16 }
+        ]},
+        { tags: ["svíčkov", "svickov"], items: [
+          { name: "Svíčková na smetaně (klasická omáčka + hovězí maso)", kcal: 168, p: 9.8, c: 8.5, f: 10.5, fib: 1.2, sug: 4.2, salt: 1.1 },
+          { name: "Svíčková s houskovým knedlíkem (komplet porce)", kcal: 195, p: 8.5, c: 22.0, f: 7.8, fib: 1.4, sug: 3.1, salt: 1.15 },
+          { name: "Svíčková odlehčená (s bílým jogurtem)", kcal: 112, p: 11.2, c: 7.4, f: 4.1, fib: 1.5, sug: 3.5, salt: 0.95 }
+        ]},
+        { tags: ["guláš", "gulas"], items: [
+          { name: "Hovězí guláš hospodský (bez přílohy)", kcal: 145, p: 12.5, c: 6.2, f: 7.8, fib: 1.1, sug: 2.1, salt: 1.35 },
+          { name: "Segedínský guláš se smetanou", kcal: 178, p: 9.2, c: 7.5, f: 12.4, fib: 1.6, sug: 2.8, salt: 1.45 },
+          { name: "Krůtí guláš odlehčený", kcal: 102, p: 14.8, c: 5.5, f: 2.4, fib: 1.2, sug: 1.9, salt: 1.1 }
+        ]},
+        { tags: ["pizza"], items: [
+          { name: "Pizza Margherita (pizzerie)", kcal: 245, p: 10.4, c: 31.5, f: 8.5, fib: 1.8, sug: 2.8, salt: 1.35 },
+          { name: "Pizza Šunková / Prosciutto", kcal: 252, p: 12.2, c: 30.0, f: 9.2, fib: 1.8, sug: 2.6, salt: 1.55 },
+          { name: "Pizza Quattro Formaggi (sýrová)", kcal: 298, p: 13.5, c: 28.5, f: 14.4, fib: 1.6, sug: 2.5, salt: 1.65 },
+          { name: "Pizza Salámová / Pepperoni", kcal: 286, p: 12.0, c: 29.5, f: 13.2, fib: 1.7, sug: 2.7, salt: 1.75 }
+        ]},
+        { tags: ["řízek", "rizek", "smažen"], items: [
+          { name: "Kuřecí řízek smažený v trojobalu", kcal: 248, p: 18.2, c: 14.5, f: 12.8, fib: 0.8, sug: 0.6, salt: 1.25 },
+          { name: "Vepřový řízek smažený v trojobalu", kcal: 285, p: 16.5, c: 14.8, f: 17.5, fib: 0.8, sug: 0.6, salt: 1.35 },
+          { name: "Kuřecí řízek pečený v troubě (bez smažení)", kcal: 176, p: 20.5, c: 12.2, f: 4.8, fib: 0.9, sug: 0.5, salt: 1.05 }
+        ]}
+      ];
+
+      for (const entry of knowledgeBase) {
+        if (entry.tags.some(t => lower.includes(t))) {
+          return entry.items.map((it, idx) => ({ ...it, id: `ai_${Date.now()}_${idx}`, source: "Chytrá databáze" }));
+        }
+      }
+
+      let base = { kcal: 165, p: 10.5, c: 16.0, f: 6.2, fib: 1.6, sug: 2.5, salt: 0.8 };
+      if (lower.includes("sýr") || lower.includes("syr") || lower.includes("hermelín") || lower.includes("niva")) {
+        base = { kcal: 305, p: 21.5, c: 1.5, f: 23.5, fib: 0, sug: 1.0, salt: 1.8 };
+      } else if (lower.includes("klobás") || lower.includes("párek") || lower.includes("salám") || lower.includes("slanina")) {
+        base = { kcal: 290, p: 15.2, c: 2.0, f: 24.5, fib: 0, sug: 1.0, salt: 2.2 };
+      } else if (lower.includes("čokolád") || lower.includes("sušenk") || lower.includes("dort") || lower.includes("koláč")) {
+        base = { kcal: 440, p: 6.5, c: 55.0, f: 21.0, fib: 3.0, sug: 32.0, salt: 0.35 };
+      } else if (lower.includes("ryb") || lower.includes("kapr") || lower.includes("pstruh") || lower.includes("tresk")) {
+        base = { kcal: 132, p: 19.5, c: 0.5, f: 5.8, fib: 0, sug: 0, salt: 0.25 };
+      } else if (lower.includes("pečiv") || lower.includes("rohlík") || lower.includes("housk") || lower.includes("baget")) {
+        base = { kcal: 275, p: 8.8, c: 52.0, f: 3.2, fib: 3.5, sug: 2.8, salt: 1.3 };
+      }
+
+      const cap = q.charAt(0).toUpperCase() + q.slice(1);
+      return [
+        { id: `ai_${Date.now()}_1`, name: `${cap} – klasická příprava`, ...base, source: "AI odhad" },
+        { id: `ai_${Date.now()}_2`, name: `${cap} – domácí / poctivá verze`, kcal: Math.round(base.kcal * 1.06), p: +(base.p * 1.05).toFixed(1), c: +(base.c * 0.96).toFixed(1), f: +(base.f * 1.08).toFixed(1), fib: base.fib, sug: base.sug, salt: +(base.salt * 0.9).toFixed(2), source: "AI odhad" },
+        { id: `ai_${Date.now()}_3`, name: `${cap} – odlehčená / méně tuku`, kcal: Math.round(base.kcal * 0.78), p: +(base.p * 1.12).toFixed(1), c: +(base.c * 0.88).toFixed(1), f: +(base.f * 0.58).toFixed(1), fib: +(base.fib * 1.15).toFixed(1), sug: +(base.sug * 0.75).toFixed(1), salt: +(base.salt * 0.85).toFixed(2), source: "AI odhad" }
+      ];
+    }
+
+    // --- AI GENERÁTOR NEOMEZENÝCH RECEPTŮ ---
+    async function generateAIRecipesSmart({ promptQuery, category, mealSlot, fridge, pantry, targetKcal, apiKey }) {
+      const stockText = [...fridge, ...pantry].join(", ");
+
+      if (apiKey && apiKey.trim()) {
+        try {
+          const prompt = `Jsi špičkový český nutriční terapeut a šéfkuchař. Vymysli 4 originální, chutné a reálné české recepty.
+Parametry:
+- Chod: ${mealSlot.label} (cílová energie na 1 porci cca ${targetKcal} kcal)
+- Kategorie / styl: ${category}
+- Specifické přání uživatele: "${promptQuery || "cokoliv chutného a vyváženého"}"
+- Suroviny, které má uživatel doma v lednici a spíži: [${stockText}] (pokud to dává smysl, využij je, ale klidně přidej i další běžné suroviny).
+
+Vrať přesně JSON pole 4 receptů v tomto formátu:
+[
+  {
+    "name": "Název receptu",
+    "categories": ["${category}"],
+    "kcal": 480,
+    "p": 38,
+    "c": 45,
+    "f": 14,
+    "fib": 6.5,
+    "sug": 4.0,
+    "salt": 1.1,
+    "ingredients": [
+      { "name": "Název suroviny", "grams": 150 }
+    ],
+    "instructions": "Stručný, srozumitelný a praktický postup přípravy krok za krokem."
+  }
+]`;
+          const aiRecipes = await callGeminiJSON(apiKey, prompt, false);
+          if (Array.isArray(aiRecipes) && aiRecipes.length > 0) {
+            return aiRecipes.map((r, i) => ({
+              id: `air_${Date.now()}_${i}`,
+              name: String(r.name || "AI Recept"),
+              mealTypes: [mealSlot.id],
+              categories: Array.isArray(r.categories) ? r.categories : [category],
+              kcal: Number(r.kcal) || targetKcal,
+              p: Number(r.p) || 25,
+              c: Number(r.c) || 40,
+              f: Number(r.f) || 12,
+              fib: Number(r.fib) || 5,
+              sug: Number(r.sug) || 4,
+              salt: Number(r.salt) || 1.0,
+              ingredients: Array.isArray(r.ingredients) ? r.ingredients : [],
+              instructions: String(r.instructions || "Připravte suroviny a tepelně upravte."),
+              isAI: true
+            }));
+          }
+        } catch (err) {
+          console.warn("AI Recipe API fallback:", err);
+        }
+      }
+
+      const q = (promptQuery || "").trim().toLowerCase();
+      const creativeBank = [
+        {
+          name: "Krémové krůtí rizoto s parmazánem a hráškem",
+          categories: ["zdravé", "hodně bílkovin", "česká klasika ale zdravě"],
+          kcal: 495, p: 41, c: 56, f: 11, fib: 5.8, sug: 3.4, salt: 1.1,
+          ingredients: [
+            { name: "Kuřecí / krůtí prsa", grams: 160 },
+            { name: "Rýže kulatozrnná / jasmínová (suchá)", grams: 65 },
+            { name: "Hrášek zelený", grams: 70 },
+            { name: "Parmezán strouhaný", grams: 15 },
+            { name: "Olivový olej", grams: 5 }
+          ],
+          instructions: "Maso nakrájejte na kostičky, orestujte na olivovém oleji, přidejte propláchnutou rýži, zalijte vývarem a duste doměkka. Nakonec vmíchejte hrášek a nastrouhaný parmazán."
+        },
+        {
+          name: "Zapečené brambory s tvarohem, vejcem a bylinkami",
+          categories: ["zdravé", "česká klasika ale zdravě", "low fat", "hodně bílkovin"],
+          kcal: 430, p: 31, c: 52, f: 10, fib: 6.4, sug: 4.1, salt: 1.2,
+          ingredients: [
+            { name: "Brambory", grams: 260 },
+            { name: "Tvaroh polotučný", grams: 120 },
+            { name: "Vejce slepičí", grams: 55 },
+            { name: "Pažitka a česnek", grams: 15 }
+          ],
+          instructions: "Předvařené brambory nakrájejte na plátky do zapékací misky, přelijte tvarohem rozšlehaným s vejcem, česnekem a solí, a pečte 20 minut na 190 °C dozlatova."
+        },
+        {
+          name: "Šakšuka – vejce dušená v pikantní rajčatové omáčce",
+          categories: ["zdravé", "low carb", "hodně bílkovin"],
+          kcal: 365, p: 24, c: 24, f: 19, fib: 5.5, sug: 7.2, salt: 1.3,
+          ingredients: [
+            { name: "Vejce slepičí", grams: 165 },
+            { name: "Rajčata krájená / čerstvá", grams: 220 },
+            { name: "Olivový olej", grams: 7 },
+            { name: "Chléb žitný", grams: 40 }
+          ],
+          instructions: "Na pánvi poduste nakrájená rajčata s česnekem, římským kmínem a paprikou. Udělejte důlky, vyklepněte do nich vejce, přiklopte pokličkou a nechte bílky ztuhnout."
+        },
+        {
+          name: "Tvarohové lívance bez cukru s banánem a skořicí",
+          categories: ["sladké", "zdravé", "hodně bílkovin"],
+          kcal: 420, p: 30, c: 54, f: 9, fib: 6.0, sug: 14.5, salt: 0.3,
+          ingredients: [
+            { name: "Tvaroh odtučněný", grams: 140 },
+            { name: "Ovesné vločky jemné", grams: 55 },
+            { name: "Vejce slepičí", grams: 55 },
+            { name: "Banán", grams: 80 }
+          ],
+          instructions: "Rozmixujte tvaroh, ovesné vločky, vejce a polovinu banánu na hladké těsto. Opékejte malé lívance na nepřilnavé pánvi z obou stran a ozdobte zbytkem banánu se skořicí."
+        },
+        {
+          name: "Hovězí nudličky na žampionech s jasmínovou rýží",
+          categories: ["hodně bílkovin", "česká klasika ale zdravě", "zdravé"],
+          kcal: 510, p: 42, c: 55, f: 13, fib: 4.2, sug: 2.1, salt: 1.15,
+          ingredients: [
+            { name: "Hovězí zadní libové", grams: 165 },
+            { name: "Rýže jasmínová (suchá)", grams: 65 },
+            { name: "Žampiony čerstvé", grams: 120 },
+            { name: "Olivový olej", grams: 6 }
+          ],
+          instructions: "Hovězí nudličky zprudka orestujte na pánvi, přidejte plátky žampionů, kmín, pepř a podlijte vývarem. Krátce poduste a podávejte s jasmínovou rýží."
+        },
+        {
+          name: "Tortilla wrap s kuřecím masem, jogurtovým dresinkem a zeleninou",
+          categories: ["zdravé", "hodně bílkovin", "low fat"],
+          kcal: 455, p: 39, c: 46, f: 12, fib: 4.8, sug: 3.5, salt: 1.3,
+          ingredients: [
+            { name: "Kuřecí prsa", grams: 150 },
+            { name: "Tortilla pšeničná / celozrnná", grams: 65 },
+            { name: "Řecký jogurt bílý", grams: 60 },
+            { name: "Rajčata a okurka", grams: 120 }
+          ],
+          instructions: "Opečená kořeněná kuřecí prsa zabalte do nahřáté tortilly spolu s česnekovým dresinkem z řeckého jogurtu a čerstvou zeleninou."
+        },
+        {
+          name: "Cottage pomazánka s tuňákem a ředkvičkami na žitném chlebu",
+          categories: ["zdravé", "hodně bílkovin", "low fat", "česká klasika"],
+          kcal: 345, p: 33, c: 34, f: 8, fib: 5.4, sug: 3.2, salt: 1.55,
+          ingredients: [
+            { name: "Cottage bílý", grams: 120 },
+            { name: "Tuňák ve vlastní šťávě", grams: 70 },
+            { name: "Chléb žitno-pšeničný", grams: 65 },
+            { name: "Zelenina (okurka / ředkvičky)", grams: 80 }
+          ],
+          instructions: "Cottage promíchejte se slitým tuňákem, najemno nakrájenou jarní cibulkou a pepřem. Namažte na žitný chléb."
+        },
+        {
+          name: "Krémová čokoládová proteinová pěna s ovocem",
+          categories: ["sladké", "low carb", "hodně bílkovin", "low fat"],
+          kcal: 255, p: 28, c: 22, f: 5, fib: 3.8, sug: 12.0, salt: 0.2,
+          ingredients: [
+            { name: "Tvaroh odtučněný", grams: 160 },
+            { name: "Syrovátkový protein čokoláda", grams: 15 },
+            { name: "Jablko nebo banán", grams: 80 }
+          ],
+          instructions: "Tvaroh vyšlehejte s čokoládovým proteinem a 2 lžícemi vody do nadýchané pěny. Dozdobte kousky ovoce."
+        },
+        {
+          name: "Domácí kuřecí stripsy pečené v kukuřičných lupíncích s bramborem",
+          categories: ["cheat day", "hodně bílkovin", "česká klasika ale zdravě"],
+          kcal: 540, p: 44, c: 62, f: 11, fib: 4.5, sug: 2.2, salt: 1.3,
+          ingredients: [
+            { name: "Kuřecí prsa", grams: 170 },
+            { name: "Brambory", grams: 220 },
+            { name: "Vejce slepičí", grams: 30 },
+            { name: "Kukuřičné lupínky drcené", grams: 25 },
+            { name: "Olivový olej", grams: 6 }
+          ],
+          instructions: "Kuřecí proužky obalte v rozšlehaném vejci a rozdrcených kukuřičných lupíncích, zakápněte olejem a upečte v troubě na 200 °C (18 minut) spolu s americkými bramborami."
+        },
+        {
+          name: "Lososový tatarák / salát s vejcem a avokádovým či olejovým přelivem",
+          categories: ["low carb", "zdravé", "hodně bílkovin"],
+          kcal: 410, p: 32, c: 8, f: 28, fib: 3.5, sug: 3.0, salt: 0.9,
+          ingredients: [
+            { name: "Losos filet", grams: 140 },
+            { name: "Vejce slepičí", grams: 55 },
+            { name: "Rajčata a okurka", grams: 180 },
+            { name: "Olivový olej", grams: 5 }
+          ],
+          instructions: "Opečeného nebo uzeného lososa natrhejte na kousky na lůžko ze zeleniny, doplňte vařeným vejcem a zakápněte citronem s olivovým olejem."
+        }
+      ];
+
+      const fridgeLower = fridge.map(x => x.toLowerCase());
+      const scored = creativeBank.map(r => {
+        let score = Math.random() * 2;
+        if (category && category !== "vše" && r.categories.includes(category)) score += 10;
+        if (q && (r.name.toLowerCase().includes(q) || r.ingredients.some(i => i.name.toLowerCase().includes(q)))) score += 15;
+        const fridgeHits = r.ingredients.filter(ing => fridgeLower.some(f => ing.name.toLowerCase().includes(f.slice(0, 5)))).length;
+        score += fridgeHits * 2.5;
+        return { ...r, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      const picked = scored.slice(0, 4);
+
+      if (q && !picked.some(p => p.name.toLowerCase().includes(q))) {
+        const capQ = q.charAt(0).toUpperCase() + q.slice(1);
+        picked[0] = {
+          name: `Fit pánev: ${capQ} se zeleninou a přílohou na míru`,
+          categories: [category || "zdravé", "hodně bílkovin"],
+          kcal: targetKcal || 460,
+          p: 35, c: 45, f: 14, fib: 5.5, sug: 3.5, salt: 1.1,
+          ingredients: [
+            { name: `${capQ} (hlavní surovina)`, grams: 170 },
+            { name: "Rýže nebo brambory", grams: 150 },
+            { name: "Čerstvá zelenina (rajčata, brokolice)", grams: 150 },
+            { name: "Olivový olej extra panenský", grams: 6 }
+          ],
+          instructions: `Hlavní surovinu (${q}) očistěte, nakrájejte a orestujte na kapce olivového oleje s oblíbeným kořením. Přidejte čerstvou zeleninu, krátce poduste a podávejte s přílohou podle svého denního kalorického plánu.`
+        };
+      }
+
+      return picked.map((r, idx) => ({
+        ...r,
+        id: `air_${Date.now()}_${idx}`,
+        mealTypes: [mealSlot.id],
+        isAI: true
+      }));
+    }
 
     const MEAL_SLOTS = [
       { id: "breakfast", label: "Snídaně", share: 0.22 },
@@ -369,7 +654,7 @@
 
     function getMondayOfWeek(key) {
       const d = parseDateKey(key);
-      const day = d.getDay(); // 0 = Ne, 1 = Po
+      const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
       return toDateKey(d);
@@ -399,2041 +684,3 @@
       const f = Math.round((targetKcal * 0.28) / 9);
       const c = Math.max(40, Math.round((targetKcal - p * 4 - f * 9) / 4));
       const fib = Math.round((targetKcal / 1000) * 14);
-      const sug = Math.round((targetKcal * 0.10) / 4);
-      const salt = 5.5;
-
-      return {
-        bmr: Math.round(bmr),
-        neat,
-        tdee,
-        targetKcal,
-        macros: { p, c, f, fib, sug, salt }
-      };
-    }
-
-    // --- KRUHOVÝ UKAZATEL ---
-    function CircleGauge({ value, max, size = 64, stroke = 6, color = "#10b981", dangerOver = false, centerText, subText, dark }) {
-      const pct = max > 0 ? (value / max) * 100 : 0;
-      const isOver = dangerOver && value > max;
-      const clamped = Math.min(100, Math.max(0, pct));
-      const r = (size - stroke) / 2;
-      const circ = 2 * Math.PI * r;
-      const offset = circ - (clamped / 100) * circ;
-
-      return (
-        <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
-          <svg width={size} height={size} className="-rotate-90">
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill={isOver ? "rgba(239, 68, 68, 0.22)" : "transparent"}
-              stroke={dark ? "#334155" : "#e2e8f0"}
-              strokeWidth={stroke}
-            />
-            <circle
-              cx={size / 2}
-              cy={size / 2}
-              r={r}
-              fill="transparent"
-              stroke={isOver ? "#ef4444" : color}
-              strokeWidth={stroke}
-              strokeDasharray={circ}
-              strokeDashoffset={offset}
-              strokeLinecap="round"
-            />
-          </svg>
-          <div className="absolute inset-0 flex flex-col items-center justify-center text-center leading-tight">
-            {centerText && (
-              <span className={`font-bold ${isOver ? "text-red-500" : ""}`} style={{ fontSize: size > 110 ? 22 : size > 50 ? 12 : 10 }}>
-                {centerText}
-              </span>
-            )}
-            {subText && (
-              <span className={`text-[11px] ${dark ? "text-slate-400" : "text-slate-500"}`}>
-                {subText}
-              </span>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    // --- GRAF METRIK ---
-    function MetricChart({ data, metricKey, label, unit, dark }) {
-      if (!data || data.length === 0) {
-        return <div className="h-44 flex items-center justify-center text-sm opacity-60">Zatím žádná data pro vybrané období</div>;
-      }
-      const values = data.map(d => d[metricKey]).filter(v => typeof v === "number" && !isNaN(v));
-      if (values.length === 0) {
-        return <div className="h-44 flex items-center justify-center text-sm opacity-60">Pro tuto metriku zatím nejsou záznamy</div>;
-      }
-
-      const minVal = Math.min(...values);
-      const maxVal = Math.max(...values);
-      const pad = (maxVal - minVal) * 0.15 || 2;
-      const yMin = Math.max(0, minVal - pad);
-      const yMax = maxVal + pad;
-
-      const W = 520;
-      const H = 170;
-      const pL = 42, pR = 16, pT = 16, pB = 28;
-      const plotW = W - pL - pR;
-      const plotH = H - pT - pB;
-
-      const pts = data.map((d, i) => {
-        const x = pL + (data.length === 1 ? plotW / 2 : (i / (data.length - 1)) * plotW);
-        const y = pT + plotH - (((d[metricKey] - yMin) / (yMax - yMin)) * plotH);
-        return { x, y, val: d[metricKey], date: d.date };
-      });
-
-      const poly = pts.map(p => `${p.x},${p.y}`).join(" ");
-
-      return (
-        <div className="w-full overflow-x-auto">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-44">
-            {[0, 0.5, 1].map((t, idx) => {
-              const y = pT + plotH * (1 - t);
-              const v = (yMin + (yMax - yMin) * t).toFixed(1);
-              return (
-                <g key={idx}>
-                  <line x1={pL} y1={y} x2={W - pR} y2={y} stroke={dark ? "#334155" : "#e2e8f0"} strokeDasharray="3 3" />
-                  <text x={pL - 6} y={y + 4} textAnchor="end" fontSize="10" fill={dark ? "#94a3b8" : "#64748b"}>{v}</text>
-                </g>
-              );
-            })}
-            {pts.length > 1 && (
-              <polyline fill="none" stroke="#10b981" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" points={poly} />
-            )}
-            {pts.map((p, idx) => (
-              <g key={idx}>
-                <circle cx={p.x} cy={p.y} r="4.5" fill="#10b981" stroke={dark ? "#0f172a" : "#ffffff"} strokeWidth="2" />
-                <text x={p.x} y={p.y - 8} textAnchor="middle" fontSize="10" fontWeight="bold" fill={dark ? "#e2e8f0" : "#1e293b"}>
-                  {p.val}
-                </text>
-                {(pts.length <= 8 || idx === 0 || idx === pts.length - 1 || idx % Math.ceil(pts.length / 6) === 0) && (
-                  <text x={p.x} y={H - 8} textAnchor="middle" fontSize="9.5" fill={dark ? "#94a3b8" : "#64748b"}>
-                    {formatCzShort(p.date)}
-                  </text>
-                )}
-              </g>
-            ))}
-          </svg>
-        </div>
-      );
-    }
-
-    // --- HLAVNÍ APLIKACE ---
-    function App() {
-      const todayKey = useMemo(() => toDateKey(new Date()), []);
-      const [currentUser, setCurrentUser] = useState(null);
-      const [loginUser, setLoginUser] = useState("Ondra");
-      const [loginPass, setLoginPass] = useState("");
-      const [loginError, setLoginError] = useState("");
-      const [dark, setDark] = useState(false);
-
-      // Stav uživatele (odděleně podle currentUser)
-      const [userData, setUserData] = useState(null);
-
-      // Navigace a datum
-      const [activeTab, setActiveTab] = useState("today"); // today | cookbook | account
-      const [selectedDate, setSelectedDate] = useState(todayKey);
-      const [weekMonday, setWeekMonday] = useState(() => getMondayOfWeek(todayKey));
-
-      // Modály
-      const [addMealSlot, setAddMealSlot] = useState(null);
-      const [recipeModalItem, setRecipeModalItem] = useState(null);
-      const [fridgeOpen, setFridgeOpen] = useState(false);
-      const [measureOpen, setMeasureOpen] = useState(false);
-      const [plannerOpen, setPlannerOpen] = useState(false);
-
-      // Načtení dat konkrétního uživatele při přihlášení
-      const loadUserStorage = (userObj) => {
-        const key = `kt_user_v3_${userObj.id}`;
-        const saved = localStorage.getItem(key);
-        if (saved) {
-          try {
-            return JSON.parse(saved);
-          } catch (e) {}
-        }
-        const initialProfile = {
-          weight: userObj.defaultWeight,
-          height: userObj.defaultHeight,
-          age: userObj.age,
-          gender: userObj.gender,
-          activity: "light",
-          goal: "lose",
-          calorieAdjustPct: 0
-        };
-        const initialMeasurements = [
-          {
-            date: addDays(todayKey, -28),
-            weight: userObj.defaultWeight + 2.2,
-            neck: 40,
-            chest: 102,
-            waist: 92,
-            hips: 100,
-            thigh: 59,
-            bicep: 36
-          },
-          {
-            date: todayKey,
-            weight: userObj.defaultWeight,
-            neck: 39.5,
-            chest: 101,
-            waist: 89.5,
-            hips: 98.5,
-            thigh: 58,
-            bicep: 36
-          }
-        ];
-        return {
-          profile: initialProfile,
-          measurements: initialMeasurements,
-          days: {},
-          pantry: ["Ovesné vločky jemné", "Rýže jasmínová (suchá)", "Olivový olej extra panenský", "Těstoviny celozrnné (suché)", "Tuňák ve vlastní šťávě"],
-          customFoods: [],
-          cookbook: INITIAL_RECIPES
-        };
-      };
-
-      const handleLogin = (e) => {
-        e.preventDefault();
-        const found = USERS.find(u => u.id === loginUser && u.pass === loginPass);
-        if (!found) {
-          setLoginError("Nesprávné heslo. Zkus to prosím znovu.");
-          return;
-        }
-        setLoginError("");
-        setCurrentUser(found);
-        setUserData(loadUserStorage(found));
-        setSelectedDate(todayKey);
-        setWeekMonday(getMondayOfWeek(todayKey));
-        setActiveTab("today");
-      };
-
-      const handleLogout = () => {
-        setCurrentUser(null);
-        setUserData(null);
-        setLoginPass("");
-        setLoginError("");
-      };
-
-      // Uložení dat uživatele při změně
-      useEffect(() => {
-        if (currentUser && userData) {
-          localStorage.setItem(`kt_user_v3_${currentUser.id}`, JSON.stringify(userData));
-        }
-      }, [currentUser, userData]);
-
-      // Získání dat vybraného dne (s automatickým přenosem lednice z předchozího dne a zachováním historického plánu)
-      const getDayRecord = (dateKey, state = userData) => {
-        if (!state) return null;
-        if (state.days[dateKey]) return state.days[dateKey];
-
-        // Najdi nejbližší předchozí den s lednicí
-        const prevKeys = Object.keys(state.days).filter(k => k < dateKey).sort();
-        const lastFridge = prevKeys.length > 0
-          ? [...(state.days[prevKeys[prevKeys.length - 1]].fridge || [])]
-          : ["Vejce slepičí (celé)", "Tvaroh polotučný (Pilos)", "Kuřecí prsa syrová", "Máslo 82%", "Rajčata"];
-
-        return {
-          planSnapshot: dateKey < todayKey ? calculatePlan(state.profile) : null,
-          meals: { breakfast: [], snack1: [], lunch: [], snack2: [], dinner: [], dinner2: [] },
-          fridge: lastFridge
-        };
-      };
-
-      const updateDayRecord = (dateKey, updater) => {
-        setUserData(prev => {
-          const currentDay = getDayRecord(dateKey, prev);
-          const updated = updater(currentDay);
-          // Ulož snapshot plánu pro aktuální a budoucí dny, aby se zpětně neměnily při budoucí změně váhy
-          const snapshot = updated.planSnapshot || calculatePlan(prev.profile);
-          return {
-            ...prev,
-            days: {
-              ...prev.days,
-              [dateKey]: { ...updated, planSnapshot: snapshot }
-            }
-          };
-        });
-      };
-
-      // --- OBRAZOVKA PŘIHLÁŠENÍ ---
-      if (!currentUser || !userData) {
-        return (
-          <div className={`min-h-screen flex items-center justify-center p-4 ${dark ? "bg-slate-950 text-slate-100" : "bg-gradient-to-br from-emerald-50 via-white to-teal-50 text-slate-900"}`}>
-            <div className={`w-full max-w-md rounded-3xl shadow-xl border p-6 sm:p-8 ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-100"}`}>
-              <div className="flex justify-between items-center mb-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-500/20">
-                    <Icons.Flame className="w-7 h-7" />
-                  </div>
-                  <div>
-                    <h1 className="text-xl font-extrabold tracking-tight">Kalorické tabulky</h1>
-                    <p className={`text-xs ${dark ? "text-slate-400" : "text-slate-500"}`}>Osobní jídelníček & hubnutí</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDark(!dark)}
-                  className={`p-2.5 rounded-xl border ${dark ? "bg-slate-800 border-slate-700 text-amber-400" : "bg-slate-50 border-slate-200 text-slate-600"}`}
-                  title="Přepnout režim"
-                >
-                  {dark ? <Icons.Sun className="w-5 h-5" /> : <Icons.Moon className="w-5 h-5" />}
-                </button>
-              </div>
-
-              <form onSubmit={handleLogin} className="space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-2 opacity-75">Vyber svůj účet</label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {USERS.map(u => (
-                      <button
-                        type="button"
-                        key={u.id}
-                        onClick={() => { setLoginUser(u.id); setLoginError(""); }}
-                        className={`py-3 px-2 rounded-2xl border text-center font-semibold transition flex flex-col items-center gap-1 ${
-                          loginUser === u.id
-                            ? "bg-emerald-500 text-white border-emerald-500 shadow-md shadow-emerald-500/20"
-                            : dark
-                            ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-750"
-                            : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
-                        }`}
-                      >
-                        <Icons.User className="w-5 h-5" />
-                        <span className="text-sm">{u.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider mb-1.5 opacity-75">Heslo pro účet {loginUser}</label>
-                  <div className="relative">
-                    <input
-                      type="password"
-                      value={loginPass}
-                      onChange={e => setLoginPass(e.target.value)}
-                      placeholder="Zadej heslo..."
-                      className={`w-full pl-10 pr-4 py-3.5 rounded-2xl border text-base outline-none focus:ring-2 focus:ring-emerald-500 ${
-                        dark ? "bg-slate-800 border-slate-700 text-white" : "bg-slate-50 border-slate-200 text-slate-900"
-                      }`}
-                    />
-                    <Icons.Lock className="w-4 h-4 absolute left-3.5 top-4 opacity-50" />
-                  </div>
-                </div>
-
-                {loginError && (
-                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-sm font-medium">
-                    {loginError}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-emerald-500/25 transition"
-                >
-                  Přihlásit se do aplikace
-                </button>
-              </form>
-            </div>
-          </div>
-        );
-      }
-
-      // --- VÝPOČTY PRO AKTUÁLNÍ DEN ---
-      const dayRecord = getDayRecord(selectedDate);
-      const effectivePlan = selectedDate < todayKey && dayRecord.planSnapshot
-        ? dayRecord.planSnapshot
-        : calculatePlan(userData.profile);
-
-      const allFoods = [...INITIAL_FOODS, ...(userData.customFoods || [])];
-
-      // Součet přijatých hodnot v den
-      const dayTotals = useMemo(() => {
-        let kcal = 0, p = 0, c = 0, f = 0, fib = 0, sug = 0, salt = 0;
-        MEAL_SLOTS.forEach(slot => {
-          (dayRecord.meals[slot.id] || []).forEach(item => {
-            kcal += item.kcal || 0;
-            p += item.p || 0;
-            c += item.c || 0;
-            f += item.f || 0;
-            fib += item.fib || 0;
-            sug += item.sug || 0;
-            salt += item.salt || 0;
-          });
-        });
-        return {
-          kcal: Math.round(kcal),
-          p: Math.round(p),
-          c: Math.round(c),
-          f: Math.round(f),
-          fib: +fib.toFixed(1),
-          sug: +sug.toFixed(1),
-          salt: +salt.toFixed(1)
-        };
-      }, [dayRecord]);
-
-      // Týdenní dny (Po - Ne)
-      const weekDays = useMemo(() => {
-        const names = ["PO", "ÚT", "ST", "ČT", "PÁ", "SO", "NE"];
-        return names.map((name, idx) => {
-          const dk = addDays(weekMonday, idx);
-          const rec = getDayRecord(dk);
-          const plan = dk < todayKey && rec.planSnapshot ? rec.planSnapshot : calculatePlan(userData.profile);
-          let eaten = 0;
-          MEAL_SLOTS.forEach(s => {
-            (rec.meals[s.id] || []).forEach(it => { eaten += it.kcal || 0; });
-          });
-          return { key: dk, name, eaten: Math.round(eaten), target: plan.targetKcal };
-        });
-      }, [weekMonday, userData]);
-
-      const shiftWeek = (deltaWeeks) => {
-        const nextMon = addDays(weekMonday, deltaWeeks * 7);
-        setWeekMonday(nextMon);
-        setSelectedDate(addDays(selectedDate, deltaWeeks * 7));
-      };
-
-      const removeMealItem = (slotId, itemId) => {
-        updateDayRecord(selectedDate, day => ({
-          ...day,
-          meals: {
-            ...day.meals,
-            [slotId]: day.meals[slotId].filter(i => i.id !== itemId)
-          }
-        }));
-      };
-
-      const addMealItem = (slotId, item) => {
-        updateDayRecord(selectedDate, day => ({
-          ...day,
-          meals: {
-            ...day.meals,
-            [slotId]: [...(day.meals[slotId] || []), { ...item, id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}` }]
-          }
-        }));
-      };
-
-      const saveRecipeToCookbook = (recipe) => {
-        setUserData(prev => {
-          if (prev.cookbook.some(r => r.name === recipe.name)) return prev;
-          return {
-            ...prev,
-            cookbook: [{ ...recipe, id: `cb_${Date.now()}` }, ...prev.cookbook]
-          };
-        });
-      };
-
-      return (
-        <div className={`min-h-screen pb-24 transition-colors ${dark ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900"}`}>
-          {/* HORNÍ LIŠTA */}
-          <header className={`sticky top-0 z-30 border-b backdrop-blur-md ${dark ? "bg-slate-900/90 border-slate-800" : "bg-white/90 border-slate-200"}`}>
-            <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500 text-white flex items-center justify-center">
-                  <Icons.Flame className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-extrabold text-base tracking-tight">Kalorické tabulky</span>
-                  <span className="ml-2 text-xs px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-semibold">
-                    {currentUser.name}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setDark(!dark)}
-                  className={`p-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700 text-amber-400" : "bg-slate-100 border-slate-200 text-slate-600"}`}
-                  title="Light / Dark mode"
-                >
-                  {dark ? <Icons.Sun className="w-4 h-4" /> : <Icons.Moon className="w-4 h-4" />}
-                </button>
-                <button
-                  onClick={handleLogout}
-                  className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-semibold ${dark ? "bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700" : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"}`}
-                >
-                  <Icons.LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Odhlásit</span>
-                </button>
-              </div>
-            </div>
-          </header>
-
-          {/* HLAVNÍ OBSAH */}
-          <main className="max-w-3xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
-            {activeTab === "today" && (
-              <>
-                {/* TÝDENNÍ KALENDÁŘ PO–NE */}
-                <section className={`rounded-3xl p-3 sm:p-4 border shadow-sm ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80"}`}>
-                  <div className="flex items-center justify-between gap-1">
-                    <button
-                      onClick={() => shiftWeek(-1)}
-                      className={`p-2 rounded-xl ${dark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-100 text-slate-600"}`}
-                      aria-label="Předchozí týden"
-                    >
-                      <Icons.ChevronLeft className="w-5 h-5" />
-                    </button>
-
-                    <div className="grid grid-cols-7 gap-1 sm:gap-2 flex-1">
-                      {weekDays.map(d => {
-                        const isSelected = d.key === selectedDate;
-                        const isToday = d.key === todayKey;
-                        return (
-                          <button
-                            key={d.key}
-                            onClick={() => setSelectedDate(d.key)}
-                            className={`flex flex-col items-center py-2 px-1 rounded-2xl transition ${
-                              isSelected
-                                ? "bg-emerald-500/15 ring-2 ring-emerald-500"
-                                : dark
-                                ? "hover:bg-slate-800"
-                                : "hover:bg-slate-100"
-                            }`}
-                          >
-                            <span className={`text-[11px] font-bold ${isToday ? "text-emerald-500" : "opacity-70"}`}>
-                              {isToday ? "Dnes" : d.name}
-                            </span>
-                            <span className="text-[10px] opacity-60 mb-1.5">{formatCzShort(d.key)}</span>
-                            <CircleGauge
-                              value={d.eaten}
-                              max={d.target}
-                              size={36}
-                              stroke={4}
-                              color="#10b981"
-                              dangerOver={true}
-                              dark={dark}
-                              centerText={d.eaten > 0 ? `${Math.round((d.eaten / d.target) * 100)}%` : ""}
-                            />
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    <button
-                      onClick={() => shiftWeek(1)}
-                      className={`p-2 rounded-xl ${dark ? "hover:bg-slate-800 text-slate-300" : "hover:bg-slate-100 text-slate-600"}`}
-                      aria-label="Další týden"
-                    >
-                      <Icons.ChevronRight className="w-5 h-5" />
-                    </button>
-                  </div>
-                </section>
-
-                {/* HLAVNÍ KALORICKÝ UKAZATEL + NUTRIENTY */}
-                <section className={`rounded-3xl p-4 sm:p-6 border shadow-sm ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80"}`}>
-                  <div className="flex items-center justify-around gap-2 py-2">
-                    {/* Vlevo: Snězeno */}
-                    <div className="flex flex-col items-center text-center w-24">
-                      <div className="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center mb-1.5">
-                        <Icons.Utensils className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs opacity-70 font-medium">Snězeno</span>
-                      <span className="text-base sm:text-lg font-extrabold">{dayTotals.kcal}</span>
-                      <span className="text-[11px] opacity-60">kcal</span>
-                    </div>
-
-                    {/* Střed: Hlavní kalorické kolečko */}
-                    <div className="flex flex-col items-center">
-                      <CircleGauge
-                        value={dayTotals.kcal}
-                        max={effectivePlan.targetKcal}
-                        size={148}
-                        stroke={12}
-                        color="#10b981"
-                        dangerOver={true}
-                        dark={dark}
-                        centerText={`${dayTotals.kcal}`}
-                        subText={`/ ${effectivePlan.targetKcal} kcal`}
-                      />
-                      <span className="mt-2 text-xs font-semibold opacity-75">
-                        {dayTotals.kcal <= effectivePlan.targetKcal
-                          ? `Zbývá ${effectivePlan.targetKcal - dayTotals.kcal} kcal`
-                          : `Překročeno o ${dayTotals.kcal - effectivePlan.targetKcal} kcal`}
-                      </span>
-                    </div>
-
-                    {/* Vpravo: Paušální aktivita */}
-                    <div className="flex flex-col items-center text-center w-24">
-                      <div className="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-500 flex items-center justify-center mb-1.5">
-                        <Icons.Activity className="w-5 h-5" />
-                      </div>
-                      <span className="text-xs opacity-70 font-medium">Aktivity</span>
-                      <span className="text-base sm:text-lg font-extrabold">{effectivePlan.neat}</span>
-                      <span className="text-[11px] opacity-60">kcal paušál</span>
-                    </div>
-                  </div>
-
-                  {/* TABULKA NUTRIENTŮ */}
-                  <div className="mt-6 pt-5 border-t border-slate-200/60 dark:border-slate-800 grid grid-cols-3 sm:grid-cols-6 gap-3">
-                    {[
-                      { label: "Bílkoviny", val: dayTotals.p, max: effectivePlan.macros.p, color: "#3b82f6" },
-                      { label: "Sacharidy", val: dayTotals.c, max: effectivePlan.macros.c, color: "#f59e0b" },
-                      { label: "Tuky", val: dayTotals.f, max: effectivePlan.macros.f, color: "#ec4899" },
-                      { label: "Vláknina", val: dayTotals.fib, max: effectivePlan.macros.fib, color: "#10b981" },
-                      { label: "Cukry", val: dayTotals.sug, max: effectivePlan.macros.sug, color: "#8b5cf6" },
-                      { label: "Sůl", val: dayTotals.salt, max: effectivePlan.macros.salt, color: "#64748b" }
-                    ].map(n => {
-                      const pct = n.max > 0 ? Math.round((n.val / n.max) * 100) : 0;
-                      return (
-                        <div key={n.label} className={`flex flex-col items-center p-2.5 rounded-2xl border ${dark ? "bg-slate-800/50 border-slate-800" : "bg-slate-50/80 border-slate-100"}`}>
-                          <span className="text-xs font-bold mb-0.5">{n.label}</span>
-                          <span className="text-xs font-semibold text-emerald-500 mb-1.5">{n.val} g</span>
-                          <CircleGauge
-                            value={n.val}
-                            max={n.max}
-                            size={50}
-                            stroke={5}
-                            color={n.color}
-                            dangerOver={n.label === "Cukry" || n.label === "Sůl"}
-                            dark={dark}
-                            centerText={`${pct}%`}
-                          />
-                          <span className="text-[11px] opacity-65 mt-1.5">z {n.max} g</span>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* TLAČÍTKA LEDNICE A CHYTRÝ GENERÁTOR JÍDELNÍČKU */}
-                  <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => setFridgeOpen(true)}
-                      className={`py-3 px-4 rounded-2xl border font-bold text-sm flex items-center justify-center gap-2 transition ${
-                        dark ? "bg-slate-800 border-slate-700 hover:bg-slate-750 text-sky-400" : "bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-700"
-                      }`}
-                    >
-                      <Icons.Fridge className="w-5 h-5" />
-                      Lednice & Spíž ({dayRecord.fridge?.length || 0} položek)
-                    </button>
-
-                    <button
-                      onClick={() => setPlannerOpen(true)}
-                      className="py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20 transition"
-                    >
-                      <Icons.Sparkles className="w-5 h-5" />
-                      Navrhnout jídelníček
-                    </button>
-                  </div>
-                </section>
-
-                {/* JÍDELNÍČEK PŘÍMO NA HLAVNÍ STRÁNCE */}
-                <section className="space-y-3">
-                  <div className="flex items-center justify-between px-1">
-                    <h2 className="text-base font-extrabold">Jídelníček dne ({formatCzShort(selectedDate)})</h2>
-                    <span className="text-xs opacity-65">6 chodů</span>
-                  </div>
-
-                  {MEAL_SLOTS.map(slot => {
-                    const items = dayRecord.meals[slot.id] || [];
-                    const slotKcal = Math.round(items.reduce((s, it) => s + (it.kcal || 0), 0));
-                    const slotP = Math.round(items.reduce((s, it) => s + (it.p || 0), 0));
-                    const slotC = Math.round(items.reduce((s, it) => s + (it.c || 0), 0));
-                    const slotF = Math.round(items.reduce((s, it) => s + (it.f || 0), 0));
-
-                    return (
-                      <div key={slot.id} className={`rounded-3xl p-4 border shadow-sm ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200/80"}`}>
-                        <div className="flex items-center justify-between gap-2">
-                          <div>
-                            <h3 className="font-bold text-base">{slot.label}</h3>
-                            <p className="text-xs opacity-70">
-                              {slotKcal} kcal • B: {slotP}g • S: {slotC}g • T: {slotF}g
-                            </p>
-                          </div>
-                          <button
-                            onClick={() => setAddMealSlot(slot)}
-                            className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm"
-                          >
-                            <Icons.Plus className="w-4 h-4" />
-                            Přidat
-                          </button>
-                        </div>
-
-                        {items.length > 0 && (
-                          <div className="mt-3 pt-3 border-t border-slate-200/60 dark:border-slate-800 space-y-2">
-                            {items.map(item => (
-                              <div
-                                key={item.id}
-                                className={`p-3 rounded-2xl flex items-center justify-between gap-2 ${dark ? "bg-slate-800/70" : "bg-slate-50"}`}
-                              >
-                                <div className="min-w-0 flex-1">
-                                  <div className="font-semibold text-sm truncate">{item.name}</div>
-                                  <div className="text-xs opacity-70">
-                                    {item.amountLabel ? `${item.amountLabel} • ` : ""}{Math.round(item.kcal)} kcal (B {Math.round(item.p)}g, S {Math.round(item.c)}g, T {Math.round(item.f)}g)
-                                  </div>
-                                  {item.recipe && (
-                                    <button
-                                      onClick={() => setRecipeModalItem({ recipe: item.recipe, multiplier: item.multiplier || 1 })}
-                                      className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-emerald-500 hover:underline"
-                                    >
-                                      <Icons.Chef className="w-3.5 h-3.5" />
-                                      Recept & suroviny ({item.recipe.ingredients?.length || 0})
-                                    </button>
-                                  )}
-                                </div>
-                                <button
-                                  onClick={() => removeMealItem(slot.id, item.id)}
-                                  className="p-2 rounded-xl text-red-500 hover:bg-red-500/10"
-                                  title="Smazat"
-                                >
-                                  <Icons.Trash className="w-4 h-4" />
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </section>
-              </>
-            )}
-
-            {/* ZÁLOŽKA KUCHAŘKA */}
-            {activeTab === "cookbook" && (
-              <CookbookView
-                cookbook={userData.cookbook}
-                dark={dark}
-                onOpenRecipe={(recipe) => setRecipeModalItem({ recipe, multiplier: 1 })}
-                onInsertRecipe={(recipe, slotId, mult) => {
-                  addMealItem(slotId, {
-                    name: recipe.name,
-                    amountLabel: `${mult}× porce`,
-                    kcal: Math.round(recipe.kcal * mult),
-                    p: +(recipe.p * mult).toFixed(1),
-                    c: +(recipe.c * mult).toFixed(1),
-                    f: +(recipe.f * mult).toFixed(1),
-                    fib: +(recipe.fib * mult).toFixed(1),
-                    sug: +(recipe.sug * mult).toFixed(1),
-                    salt: +(recipe.salt * mult).toFixed(1),
-                    recipe,
-                    multiplier: mult
-                  });
-                  setActiveTab("today");
-                }}
-              />
-            )}
-
-            {/* ZÁLOŽKA MŮJ ÚČET */}
-            {activeTab === "account" && (
-              <AccountView
-                user={currentUser}
-                profile={userData.profile}
-                measurements={userData.measurements}
-                plan={calculatePlan(userData.profile)}
-                dark={dark}
-                onUpdateProfile={(patch) => {
-                  setUserData(prev => {
-                    const nextProfile = { ...prev.profile, ...patch };
-                    const nextPlan = calculatePlan(nextProfile);
-                    // Aktualizuj snapshot dneška a budoucích dnů, minulost nech beze změny
-                    const updatedDays = { ...prev.days };
-                    Object.keys(updatedDays).forEach(dk => {
-                      if (dk >= todayKey) {
-                        updatedDays[dk] = { ...updatedDays[dk], planSnapshot: nextPlan };
-                      }
-                    });
-                    return { ...prev, profile: nextProfile, days: updatedDays };
-                  });
-                }}
-                onOpenMeasure={() => setMeasureOpen(true)}
-              />
-            )}
-          </main>
-
-          {/* SPODNÍ NAVIGACE */}
-          <nav className={`fixed bottom-0 inset-x-0 z-30 border-t backdrop-blur-md ${dark ? "bg-slate-900/95 border-slate-800" : "bg-white/95 border-slate-200"}`}>
-            <div className="max-w-3xl mx-auto grid grid-cols-3 h-16">
-              {[
-                { id: "today", label: "Dnes & Jídelníček", icon: Icons.Flame },
-                { id: "cookbook", label: "Kuchařka", icon: Icons.Book },
-                { id: "account", label: "Můj účet", icon: Icons.User }
-              ].map(tab => {
-                const IconComp = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`flex flex-col items-center justify-center gap-1 text-xs font-bold transition ${
-                      active ? "text-emerald-500" : dark ? "text-slate-400" : "text-slate-500"
-                    }`}
-                  >
-                    <IconComp className="w-5 h-5" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </nav>
-
-          {/* MODAL: PŘIDAT JÍDLO (Potraviny + AI varianty / AI odhad jídla / Vlastní + fotoaparát / Recepty) */}
-          {addMealSlot && (
-            <AddMealModal
-              slot={addMealSlot}
-              foods={allFoods}
-              recipes={userData.cookbook}
-              fridge={dayRecord.fridge || []}
-              pantry={userData.pantry || []}
-              dark={dark}
-              onClose={() => setAddMealSlot(null)}
-              onAdd={(item) => {
-                addMealItem(addMealSlot.id, item);
-                setAddMealSlot(null);
-              }}
-              onSaveCustomFood={(food) => {
-                setUserData(prev => ({
-                  ...prev,
-                  customFoods: [food, ...(prev.customFoods || [])]
-                }));
-              }}
-              onSaveRecipe={saveRecipeToCookbook}
-              onOpenRecipe={(recipe, multiplier = 1) => setRecipeModalItem({ recipe, multiplier })}
-            />
-          )}
-
-          {/* MODAL: DETAIL RECEPTU & GRAMÁŽE SUROVIN */}
-          {recipeModalItem && (
-            <RecipeDetailModal
-              recipe={recipeModalItem.recipe}
-              multiplier={recipeModalItem.multiplier}
-              dark={dark}
-              onClose={() => setRecipeModalItem(null)}
-              onSaveToCookbook={() => saveRecipeToCookbook(recipeModalItem.recipe)}
-            />
-          )}
-
-          {/* MODAL: LEDNICE & SPÍŽ */}
-          {fridgeOpen && (
-            <FridgeModal
-              fridge={dayRecord.fridge || []}
-              pantry={userData.pantry || []}
-              foods={allFoods}
-              dark={dark}
-              onClose={() => setFridgeOpen(false)}
-              onUpdateFridge={(nextFridge) => {
-                updateDayRecord(selectedDate, d => ({ ...d, fridge: nextFridge }));
-              }}
-              onUpdatePantry={(nextPantry) => {
-                setUserData(prev => ({ ...prev, pantry: nextPantry }));
-              }}
-            />
-          )}
-
-          {/* MODAL: NOVÉ MĚŘENÍ */}
-          {measureOpen && (
-            <MeasurementModal
-              lastMeasurement={userData.measurements[userData.measurements.length - 1]}
-              profile={userData.profile}
-              dark={dark}
-              onClose={() => setMeasureOpen(false)}
-              onSave={(m) => {
-                setUserData(prev => {
-                  const nextProfile = { ...prev.profile, weight: m.weight };
-                  const nextPlan = calculatePlan(nextProfile);
-                  const updatedDays = { ...prev.days };
-                  Object.keys(updatedDays).forEach(dk => {
-                    if (dk >= todayKey) {
-                      updatedDays[dk] = { ...updatedDays[dk], planSnapshot: nextPlan };
-                    }
-                  });
-                  const filtered = prev.measurements.filter(x => x.date !== todayKey);
-                  return {
-                    ...prev,
-                    profile: nextProfile,
-                    measurements: [...filtered, { ...m, date: todayKey }].sort((a, b) => a.date.localeCompare(b.date)),
-                    days: updatedDays
-                  };
-                });
-                setMeasureOpen(false);
-              }}
-            />
-          )}
-
-          {/* MODAL: CHYTRÝ NÁVRH JÍDELNÍČKU S REZERVOU A VÝMĚNOU CHODŮ */}
-          {plannerOpen && (
-            <SmartPlannerModal
-              plan={effectivePlan}
-              dayRecord={dayRecord}
-              recipes={userData.cookbook}
-              fridge={dayRecord.fridge || []}
-              pantry={userData.pantry || []}
-              dark={dark}
-              onClose={() => setPlannerOpen(false)}
-              onOpenRecipe={(recipe, multiplier = 1) => setRecipeModalItem({ recipe, multiplier })}
-              onConfirmPlan={(proposedMeals) => {
-                updateDayRecord(selectedDate, day => {
-                  const nextMeals = { ...day.meals };
-                  Object.entries(proposedMeals).forEach(([slotId, entry]) => {
-                    if (entry) {
-                      nextMeals[slotId] = [
-                        ...(nextMeals[slotId] || []),
-                        {
-                          id: `plan_${Date.now()}_${slotId}`,
-                          name: entry.recipe.name,
-                          amountLabel: `${entry.multiplier}× porce`,
-                          kcal: Math.round(entry.recipe.kcal * entry.multiplier),
-                          p: +(entry.recipe.p * entry.multiplier).toFixed(1),
-                          c: +(entry.recipe.c * entry.multiplier).toFixed(1),
-                          f: +(entry.recipe.f * entry.multiplier).toFixed(1),
-                          fib: +(entry.recipe.fib * entry.multiplier).toFixed(1),
-                          sug: +(entry.recipe.sug * entry.multiplier).toFixed(1),
-                          salt: +(entry.recipe.salt * entry.multiplier).toFixed(1),
-                          recipe: entry.recipe,
-                          multiplier: entry.multiplier
-                        }
-                      ];
-                    }
-                  });
-                  return { ...day, meals: nextMeals };
-                });
-                setPlannerOpen(false);
-              }}
-            />
-          )}
-        </div>
-      );
-    }
-
-    // --- KOMPONENTA: PŘIDÁNÍ JÍDLA DO CHODU ---
-    function AddMealModal({ slot, foods, recipes, fridge, pantry, dark, onClose, onAdd, onSaveCustomFood, onSaveRecipe, onOpenRecipe }) {
-      const [mode, setMode] = useState("foods"); // foods | ai_meal | custom | recipes
-      const [query, setQuery] = useState("");
-      const [aiVariants, setAiVariants] = useState([]);
-      const [gramsMap, setGramsMap] = useState({});
-
-      // AI odhad hotového jídla
-      const [mealName, setMealName] = useState("");
-      const [mealGrams, setMealGrams] = useState(300);
-      const [mealPhoto, setMealPhoto] = useState(null);
-      const [mealEstimate, setMealEstimate] = useState(null);
-
-      // Vlastní potravina / OCR etikety
-      const [customName, setCustomName] = useState("");
-      const [customKcal, setCustomKcal] = useState(150);
-      const [customP, setCustomP] = useState(10);
-      const [customC, setCustomC] = useState(15);
-      const [customF, setCustomF] = useState(5);
-      const [customFib, setCustomFib] = useState(1);
-      const [customSug, setCustomSug] = useState(2);
-      const [customSalt, setCustomSalt] = useState(0.5);
-      const [customGrams, setCustomGrams] = useState(100);
-      const [labelScanMsg, setLabelScanMsg] = useState("");
-
-      // Doporučené recepty
-      const [recCat, setRecCat] = useState("vše");
-      const [onlyFridge, setOnlyFridge] = useState(false);
-
-      const filteredFoods = useMemo(() => {
-        if (!query.trim()) return foods.slice(0, 12);
-        const q = query.toLowerCase();
-        return foods.filter(f => f.name.toLowerCase().includes(q));
-      }, [foods, query]);
-
-      const runAiSearch = () => {
-        if (!query.trim()) return;
-        const variants = generateFoodVariantsAI(query);
-        setAiVariants(variants);
-      };
-
-      const handleAddFoodItem = (food) => {
-        const g = Number(gramsMap[food.id] || 100);
-        const mult = g / 100;
-        onAdd({
-          name: food.name,
-          amountLabel: `${g} g`,
-          kcal: Math.round(food.kcal * mult),
-          p: +(food.p * mult).toFixed(1),
-          c: +(food.c * mult).toFixed(1),
-          f: +(food.f * mult).toFixed(1),
-          fib: +((food.fib || 0) * mult).toFixed(1),
-          sug: +((food.sug || 0) * mult).toFixed(1),
-          salt: +((food.salt || 0) * mult).toFixed(1)
-        });
-      };
-
-      const estimateMealAI = () => {
-        const name = mealName.trim() || "Jídlo z fotografie";
-        const lower = name.toLowerCase();
-        let per100 = { kcal: 155, p: 9.5, c: 16.0, f: 5.8, fib: 1.5, sug: 2.5, salt: 0.9 };
-        if (lower.includes("řízek") || lower.includes("smažen")) per100 = { kcal: 245, p: 13.0, c: 18.0, f: 13.5, fib: 1.2, sug: 1.5, salt: 1.2 };
-        else if (lower.includes("salát") && !lower.includes("brambor")) per100 = { kcal: 75, p: 5.5, c: 5.0, f: 3.5, fib: 2.2, sug: 2.5, salt: 0.6 };
-        else if (lower.includes("pizza")) per100 = { kcal: 265, p: 11.0, c: 32.0, f: 10.2, fib: 2.0, sug: 3.2, salt: 1.5 };
-        else if (lower.includes("svíčkov")) per100 = { kcal: 185, p: 9.0, c: 20.0, f: 7.5, fib: 1.4, sug: 3.5, salt: 1.1 };
-        else if (lower.includes("kuře") || lower.includes("rýž")) per100 = { kcal: 145, p: 14.5, c: 16.0, f: 2.4, fib: 1.2, sug: 0.8, salt: 0.7 };
-
-        const mult = (Number(mealGrams) || 250) / 100;
-        setMealEstimate({
-          name,
-          amountLabel: `${mealGrams} g`,
-          kcal: Math.round(per100.kcal * mult),
-          p: +(per100.p * mult).toFixed(1),
-          c: +(per100.c * mult).toFixed(1),
-          f: +(per100.f * mult).toFixed(1),
-          fib: +(per100.fib * mult).toFixed(1),
-          sug: +(per100.sug * mult).toFixed(1),
-          salt: +(per100.salt * mult).toFixed(1)
-        });
-      };
-
-      const handleLabelPhoto = (file) => {
-        if (!file) return;
-        const baseName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
-        setCustomName(baseName ? `Potravina (${baseName.slice(0, 22)})` : "Naskenovaná potravina z obalu");
-        setCustomKcal(194);
-        setCustomP(12.4);
-        setCustomC(18.2);
-        setCustomF(7.6);
-        setCustomFib(2.1);
-        setCustomSug(4.3);
-        setCustomSalt(0.85);
-        setLabelScanMsg("Údaje na 100 g byly načteny z fotografie obalu. Zkontroluj je a ulož.");
-      };
-
-      const stockNames = [...fridge, ...pantry].map(s => s.toLowerCase());
-      const availableRecipes = recipes.filter(r => {
-        const catOk = recCat === "vše" || r.categories.includes(recCat);
-        if (!catOk) return false;
-        if (!onlyFridge) return true;
-        const ings = r.ingredients || [];
-        if (ings.length === 0) return true;
-        const matches = ings.filter(ing => stockNames.some(st => st.includes(ing.name.toLowerCase().slice(0, 6)) || ing.name.toLowerCase().includes(st.slice(0, 6))));
-        return matches.length >= Math.ceil(ings.length * 0.5);
-      });
-
-      return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl ${dark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-900"}`}>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-extrabold">Přidat do: {slot.label}</h3>
-                <p className="text-xs opacity-65">Vyber potravinu, AI odhad jídla, sken obalu nebo recept</p>
-              </div>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-500/10">
-                <Icons.X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* ZÁLOŽKY REŽIMU */}
-            <div className="grid grid-cols-4 gap-1.5 mb-4">
-              {[
-                { id: "foods", label: "Potraviny & AI" },
-                { id: "ai_meal", label: "AI jídlo" },
-                { id: "custom", label: "Vlastní / Obal" },
-                { id: "recipes", label: "Recepty" }
-              ].map(t => (
-                <button
-                  key={t.id}
-                  onClick={() => setMode(t.id)}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold transition ${
-                    mode === t.id
-                      ? "bg-emerald-500 text-white"
-                      : dark
-                      ? "bg-slate-800 text-slate-300"
-                      : "bg-slate-100 text-slate-700"
-                  }`}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            {/* 1) POTRAVINY + AI VYHLEDÁVAČ VARIANT */}
-            {mode === "foods" && (
-              <div className="space-y-3">
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={query}
-                    onChange={e => setQuery(e.target.value)}
-                    onKeyDown={e => e.key === "Enter" && runAiSearch()}
-                    placeholder="Hledej např. prejt, tlačenka, PILOS pudink..."
-                    className={`flex-1 px-4 py-3 rounded-2xl border text-base outline-none focus:ring-2 focus:ring-emerald-500 ${
-                      dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"
-                    }`}
-                  />
-                  <button
-                    onClick={runAiSearch}
-                    className="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs flex items-center gap-1.5 shrink-0"
-                  >
-                    <Icons.Sparkles className="w-4 h-4" />
-                    AI varianty
-                  </button>
-                </div>
-
-                {aiVariants.length > 0 && (
-                  <div className={`p-3 rounded-2xl border ${dark ? "bg-emerald-950/30 border-emerald-800/60" : "bg-emerald-50/70 border-emerald-200"}`}>
-                    <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 mb-2 flex items-center gap-1.5">
-                      <Icons.Sparkles className="w-4 h-4" />
-                      AI nalezené varianty (hodnoty na 100 g):
-                    </div>
-                    <div className="space-y-2">
-                      {aiVariants.map(item => (
-                        <div key={item.id} className={`p-2.5 rounded-xl flex items-center justify-between gap-2 ${dark ? "bg-slate-900" : "bg-white"}`}>
-                          <div className="min-w-0 flex-1">
-                            <div className="text-sm font-bold truncate">{item.name}</div>
-                            <div className="text-xs opacity-70">{item.kcal} kcal • B {item.p}g • S {item.c}g • T {item.f}g</div>
-                          </div>
-                          <input
-                            type="number"
-                            min="1"
-                            value={gramsMap[item.id] ?? 100}
-                            onChange={e => setGramsMap({ ...gramsMap, [item.id]: e.target.value })}
-                            className={`w-16 px-2 py-1.5 rounded-lg border text-xs text-right font-bold ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-                          />
-                          <span className="text-xs opacity-60">g</span>
-                          <button
-                            onClick={() => {
-                              onSaveCustomFood(item);
-                              handleAddFoodItem(item);
-                            }}
-                            className="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold"
-                          >
-                            +
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
-                  {filteredFoods.map(item => (
-                    <div key={item.id} className={`p-3 rounded-2xl border flex items-center justify-between gap-2 ${dark ? "bg-slate-800/60 border-slate-800" : "bg-slate-50 border-slate-100"}`}>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-sm font-bold truncate">{item.name}</div>
-                        <div className="text-xs opacity-70">{item.kcal} kcal / 100g • B {item.p}g • S {item.c}g • T {item.f}g</div>
-                      </div>
-                      <input
-                        type="number"
-                        min="1"
-                        value={gramsMap[item.id] ?? 100}
-                        onChange={e => setGramsMap({ ...gramsMap, [item.id]: e.target.value })}
-                        className={`w-16 px-2 py-1.5 rounded-lg border text-xs text-right font-bold ${dark ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"}`}
-                      />
-                      <span className="text-xs opacity-60">g</span>
-                      <button
-                        onClick={() => handleAddFoodItem(item)}
-                        className="px-3 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold"
-                      >
-                        Přidat
-                      </button>
-                    </div>
-                  ))}
-                  {filteredFoods.length === 0 && aiVariants.length === 0 && (
-                    <div className="text-center py-6 text-sm opacity-75">
-                      Potravina nebyla v základní databázi nalezena. Klikni na tlačítko <strong>AI varianty</strong> výše.
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* 2) AI ODHAD HOTOVÉHO JÍDLA + FOTOAPARÁT */}
-            {mode === "ai_meal" && (
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-xs font-bold mb-1">Název jídla (např. Svíčková se 4 knedlíky)</label>
-                  <input
-                    type="text"
-                    value={mealName}
-                    onChange={e => setMealName(e.target.value)}
-                    placeholder="Popiš jídlo..."
-                    className={`w-full px-4 py-3 rounded-2xl border text-base ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold mb-1">Celková váha porce (g)</label>
-                  <input
-                    type="number"
-                    value={mealGrams}
-                    onChange={e => setMealGrams(e.target.value)}
-                    className={`w-full px-4 py-3 rounded-2xl border text-base ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-                  />
-                </div>
-
-                {/* MOBILNÍ PŘÍSTUPNÁ TLAČÍTKA PRO FOTOAPARÁT A GALERII */}
-                <div className="grid grid-cols-2 gap-2.5">
-                  <label className="min-h-[48px] px-3 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer active:scale-[0.99]">
-                    <Icons.Camera className="w-5 h-5" />
-                    <span>Vyfotit fotoaparátem</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      className="sr-only"
-                      onChange={e => {
-                        const f = e.target.files?.[0];
-                        if (f) setMealPhoto(URL.createObjectURL(f));
-                      }}
-                    />
-                  </label>
-
-                  <label className={`min-h-[48px] px-3 py-3 rounded-2xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-100 border-slate-200"}`}>
-                    <Icons.Image className="w-5 h-5" />
-                    <span>Nahrát z galerie</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={e => {
-                        const f = e.target.files?.[0];
-                        if (f) setMealPhoto(URL.createObjectURL(f));
-                      }}
-                    />
-                  </label>
-                </div>
-
-                {mealPhoto && (
-                  <img src={mealPhoto} alt="Náhled jídla" className="w-full h-36 object-cover rounded-2xl border border-slate-300/40" />
-                )}
-
-                <button
-                  onClick={estimateMealAI}
-                  className="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2"
-                >
-                  <Icons.Sparkles className="w-4 h-4" />
-                  Odhadnout kalorie a nutrienty přes AI
-                </button>
-
-                {mealEstimate && (
-                  <div className={`p-4 rounded-2xl border space-y-2 ${dark ? "bg-slate-800 border-slate-700" : "bg-emerald-50 border-emerald-200"}`}>
-                    <div className="font-bold text-sm">{mealEstimate.name} ({mealEstimate.amountLabel})</div>
-                    <div className="text-xs">
-                      <strong>{mealEstimate.kcal} kcal</strong> • Bílkoviny: {mealEstimate.p} g • Sacharidy: {mealEstimate.c} g • Tuky: {mealEstimate.f} g
-                    </div>
-                    <button
-                      onClick={() => onAdd(mealEstimate)}
-                      className="w-full py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs"
-                    >
-                      Zapsat do jídelníčku
-                    </button>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* 3) VLASTNÍ POTRAVINA + SKEN OBALU FOTOAPARÁTEM */}
-            {mode === "custom" && (
-              <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-2.5">
-                  <label className="min-h-[48px] px-3 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-                    <Icons.Camera className="w-5 h-5" />
-                    <span>Vyfotit obal (kamera)</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="environment"
-                      className="sr-only"
-                      onChange={e => handleLabelPhoto(e.target.files?.[0])}
-                    />
-                  </label>
-
-                  <label className={`min-h-[48px] px-3 py-3 rounded-2xl border font-bold text-xs flex items-center justify-center gap-2 cursor-pointer ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-100 border-slate-200"}`}>
-                    <Icons.Image className="w-5 h-5" />
-                    <span>Fotka tabulky z galerie</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={e => handleLabelPhoto(e.target.files?.[0])}
-                    />
-                  </label>
-                </div>
-
-                {labelScanMsg && (
-                  <div className="p-2.5 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-xs font-semibold">
-                    {labelScanMsg}
-                  </div>
-                )}
-
-                <input
-                  type="text"
-                  value={customName}
-                  onChange={e => setCustomName(e.target.value)}
-                  placeholder="Název potraviny..."
-                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-                />
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-                  <div>
-                    <label className="opacity-70">Kcal / 100g</label>
-                    <input type="number" value={customKcal} onChange={e => setCustomKcal(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Bílkoviny (g)</label>
-                    <input type="number" step="0.1" value={customP} onChange={e => setCustomP(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Sacharidy (g)</label>
-                    <input type="number" step="0.1" value={customC} onChange={e => setCustomC(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Tuky (g)</label>
-                    <input type="number" step="0.1" value={customF} onChange={e => setCustomF(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Vláknina (g)</label>
-                    <input type="number" step="0.1" value={customFib} onChange={e => setCustomFib(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Cukry (g)</label>
-                    <input type="number" step="0.1" value={customSug} onChange={e => setCustomSug(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70">Sůl (g)</label>
-                    <input type="number" step="0.1" value={customSalt} onChange={e => setCustomSalt(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                  <div>
-                    <label className="opacity-70 font-bold text-emerald-500">Snězená váha (g)</label>
-                    <input type="number" value={customGrams} onChange={e => setCustomGrams(+e.target.value)} className={`w-full mt-1 px-2.5 py-2 rounded-xl border font-bold ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`} />
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => {
-                    const foodObj = {
-                      id: `cf_${Date.now()}`,
-                      name: customName.trim() || "Vlastní potravina",
-                      kcal: customKcal, p: customP, c: customC, f: customF,
-                      fib: customFib, sug: customSug, salt: customSalt
-                    };
-                    onSaveCustomFood(foodObj);
-                    const mult = (customGrams || 100) / 100;
-                    onAdd({
-                      name: foodObj.name,
-                      amountLabel: `${customGrams} g`,
-                      kcal: Math.round(foodObj.kcal * mult),
-                      p: +(foodObj.p * mult).toFixed(1),
-                      c: +(foodObj.c * mult).toFixed(1),
-                      f: +(foodObj.f * mult).toFixed(1),
-                      fib: +(foodObj.fib * mult).toFixed(1),
-                      sug: +(foodObj.sug * mult).toFixed(1),
-                      salt: +(foodObj.salt * mult).toFixed(1)
-                    });
-                  }}
-                  className="w-full py-3.5 rounded-2xl bg-emerald-500 text-white font-bold text-sm"
-                >
-                  Uložit do databáze a přidat do jídla
-                </button>
-              </div>
-            )}
-
-            {/* 4) DOPORUČENÉ RECEPTY */}
-            {mode === "recipes" && (
-              <div className="space-y-3">
-                <div className="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-                  {["vše", "zdravé", "hodně bílkovin", "low carb", "low fat", "česká klasika", "česká klasika ale zdravě", "sladké", "cheat day"].map(cat => (
-                    <button
-                      key={cat}
-                      onClick={() => setRecCat(cat)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
-                        recCat === cat ? "bg-emerald-500 text-white" : dark ? "bg-slate-800 text-slate-300" : "bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  ))}
-                </div>
-
-                <label className="flex items-center gap-2 text-xs font-semibold cursor-pointer">
-                  <input type="checkbox" checked={onlyFridge} onChange={e => setOnlyFridge(e.target.checked)} className="rounded text-emerald-500" />
-                  <span>Pouze recepty ze surovin v lednici / spíži</span>
-                </label>
-
-                <div className="space-y-2 max-h-72 overflow-y-auto">
-                  {availableRecipes.map(r => (
-                    <div key={r.id} className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${dark ? "bg-slate-800/70 border-slate-700" : "bg-slate-50 border-slate-200"}`}>
-                      <div className="min-w-0 flex-1">
-                        <div className="font-bold text-sm">{r.name}</div>
-                        <div className="text-xs opacity-70">{r.kcal} kcal • B {r.p}g • S {r.c}g • T {r.f}g</div>
-                        <div className="mt-1 flex items-center gap-3">
-                          <button
-                            onClick={() => onOpenRecipe(r, 1)}
-                            className="text-xs font-bold text-emerald-500 hover:underline"
-                          >
-                            Zobrazit suroviny a postup
-                          </button>
-                          <button
-                            onClick={() => onSaveRecipe(r)}
-                            className="text-xs font-semibold opacity-70 hover:opacity-100"
-                          >
-                            ♥ Uložit
-                          </button>
-                        </div>
-                      </div>
-                      <button
-                        onClick={() =>
-                          onAdd({
-                            name: r.name,
-                            amountLabel: "1× porce",
-                            kcal: r.kcal, p: r.p, c: r.c, f: r.f, fib: r.fib, sug: r.sug, salt: r.salt,
-                            recipe: r,
-                            multiplier: 1
-                          })
-                        }
-                        className="px-3.5 py-2 rounded-xl bg-emerald-500 text-white text-xs font-bold shrink-0"
-                      >
-                        Vložit
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    // --- DETAIL RECEPTU S GRAMÁŽEMI SUROVIN ---
-    function RecipeDetailModal({ recipe, multiplier = 1, dark, onClose, onSaveToCookbook }) {
-      const [saved, setSaved] = useState(false);
-      return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl p-5 sm:p-6 shadow-2xl ${dark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-900"}`}>
-            <div className="flex items-start justify-between gap-2 mb-3">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-emerald-500">
-                  Recept ({multiplier}× porce)
-                </span>
-                <h3 className="text-lg font-extrabold mt-0.5">{recipe.name}</h3>
-              </div>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-500/10">
-                <Icons.X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className={`grid grid-cols-4 gap-2 p-3 rounded-2xl text-center text-xs mb-4 ${dark ? "bg-slate-800" : "bg-slate-100"}`}>
-              <div><div className="opacity-65">Energie</div><div className="font-extrabold text-emerald-500">{Math.round(recipe.kcal * multiplier)} kcal</div></div>
-              <div><div className="opacity-65">Bílkoviny</div><div className="font-bold">{+(recipe.p * multiplier).toFixed(1)} g</div></div>
-              <div><div className="opacity-65">Sacharidy</div><div className="font-bold">{+(recipe.c * multiplier).toFixed(1)} g</div></div>
-              <div><div className="opacity-65">Tuky</div><div className="font-bold">{+(recipe.f * multiplier).toFixed(1)} g</div></div>
-            </div>
-
-            <h4 className="font-bold text-sm mb-2">Potřebné suroviny a přesné váhy:</h4>
-            <ul className="space-y-1.5 mb-4">
-              {(recipe.ingredients || []).map((ing, idx) => (
-                <li key={idx} className={`flex justify-between items-center px-3 py-2 rounded-xl text-sm ${dark ? "bg-slate-800/70" : "bg-slate-50"}`}>
-                  <span>{ing.name}</span>
-                  <span className="font-extrabold text-emerald-500">{Math.round(ing.grams * multiplier)} g</span>
-                </li>
-              ))}
-            </ul>
-
-            <h4 className="font-bold text-sm mb-1.5">Postup přípravy:</h4>
-            <p className={`text-sm leading-relaxed p-3.5 rounded-2xl ${dark ? "bg-slate-800/50 text-slate-300" : "bg-slate-50 text-slate-700"}`}>
-              {recipe.instructions}
-            </p>
-
-            <div className="mt-5 flex gap-2">
-              <button
-                onClick={() => { onSaveToCookbook(); setSaved(true); }}
-                className={`flex-1 py-3 rounded-2xl border font-bold text-xs flex items-center justify-center gap-1.5 ${
-                  saved ? "border-emerald-500 text-emerald-500" : dark ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-slate-100"
-                }`}
-              >
-                <Icons.Heart className="w-4 h-4" />
-                {saved ? "Uloženo v kuchařce" : "Uložit do kuchařky"}
-              </button>
-              <button onClick={onClose} className="flex-1 py-3 rounded-2xl bg-emerald-500 text-white font-bold text-xs">
-                Zavřít
-              </button>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // --- CHYTRÝ NÁVRH JÍDELNÍČKU S REZERVOU A VÝMĚNOU CHODŮ ---
-    function SmartPlannerModal({ plan, dayRecord, recipes, fridge, pantry, dark, onClose, onConfirmPlan, onOpenRecipe }) {
-      const [reserveKcal, setReserveKcal] = useState(150);
-      const [selectedSlots, setSelectedSlots] = useState(() => {
-        const obj = {};
-        MEAL_SLOTS.forEach(s => {
-          obj[s.id] = (dayRecord.meals[s.id] || []).length === 0;
-        });
-        return obj;
-      });
-      const [proposed, setProposed] = useState(null);
-
-      // Kolik už je v daný den snězeno v nevybraných chodech
-      const alreadyEaten = useMemo(() => {
-        let sum = 0;
-        MEAL_SLOTS.forEach(s => {
-          if (!selectedSlots[s.id]) {
-            (dayRecord.meals[s.id] || []).forEach(it => { sum += it.kcal || 0; });
-          }
-        });
-        return Math.round(sum);
-      }, [dayRecord, selectedSlots]);
-
-      const generateProposal = () => {
-        const activeSlots = MEAL_SLOTS.filter(s => selectedSlots[s.id]);
-        if (activeSlots.length === 0) return;
-
-        const budget = Math.max(400, plan.targetKcal - alreadyEaten - Number(reserveKcal || 0));
-        const totalShare = activeSlots.reduce((s, sl) => s + sl.share, 0);
-
-        const nextProp = {};
-        activeSlots.forEach(slot => {
-          const slotBudget = (budget * slot.share) / totalShare;
-          const pool = recipes.filter(r => r.mealTypes.includes(slot.id));
-          const list = pool.length > 0 ? pool : recipes;
-          const chosen = list[Math.floor(Math.random() * list.length)];
-          const mult = Math.max(0.5, Math.min(2.0, +(slotBudget / chosen.kcal).toFixed(2)));
-          nextProp[slot.id] = { recipe: chosen, multiplier: mult, slotBudget };
-        });
-        setProposed(nextProp);
-      };
-
-      const swapSlotRecipe = (slotId) => {
-        if (!proposed || !proposed[slotId]) return;
-        const current = proposed[slotId];
-        const pool = recipes.filter(r => r.mealTypes.includes(slotId) && r.id !== current.recipe.id);
-        const list = pool.length > 0 ? pool : recipes;
-        const nextRec = list[Math.floor(Math.random() * list.length)];
-        const mult = Math.max(0.5, Math.min(2.0, +(current.slotBudget / nextRec.kcal).toFixed(2)));
-        setProposed({
-          ...proposed,
-          [slotId]: { ...current, recipe: nextRec, multiplier: mult }
-        });
-      };
-
-      const proposedTotalKcal = useMemo(() => {
-        if (!proposed) return 0;
-        return Math.round(Object.values(proposed).reduce((s, item) => s + item.recipe.kcal * item.multiplier, 0));
-      }, [proposed]);
-
-      return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className={`w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-4 sm:p-6 shadow-2xl ${dark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-900"}`}>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-extrabold">Chytrý návrh jídelníčku</h3>
-                <p className="text-xs opacity-65">Doplní vybrané chody do denního plánu s kalorickou rezervou</p>
-              </div>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-500/10">
-                <Icons.X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* NASTAVENÍ REZERVY A CHODŮ */}
-            <div className={`p-3.5 rounded-2xl border mb-4 space-y-3 ${dark ? "bg-slate-800/60 border-slate-700" : "bg-slate-50 border-slate-200"}`}>
-              <div className="flex items-center justify-between gap-3">
-                <label className="text-xs font-bold">Přibližná kalorická rezerva (kcal):</label>
-                <input
-                  type="number"
-                  min="0"
-                  max="800"
-                  step="25"
-                  value={reserveKcal}
-                  onChange={e => setReserveKcal(e.target.value)}
-                  className={`w-24 px-3 py-1.5 rounded-xl border text-right font-bold text-sm ${dark ? "bg-slate-900 border-slate-700" : "bg-white border-slate-200"}`}
-                />
-              </div>
-
-              <div>
-                <div className="text-xs font-bold mb-1.5">Která jídla chceš navrhnout:</div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-                  {MEAL_SLOTS.map(s => (
-                    <label
-                      key={s.id}
-                      className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${
-                        selectedSlots[s.id]
-                          ? "bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400"
-                          : dark
-                          ? "bg-slate-900 border-slate-700 opacity-60"
-                          : "bg-white border-slate-200 opacity-60"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={!!selectedSlots[s.id]}
-                        onChange={e => setSelectedSlots({ ...selectedSlots, [s.id]: e.target.checked })}
-                        className="rounded text-emerald-500"
-                      />
-                      <span>{s.label}</span>
-                    </label>
-                  ))}
-                </div>
-              </div>
-
-              <button
-                onClick={generateProposal}
-                className="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2"
-              >
-                <Icons.Sparkles className="w-4 h-4" />
-                {proposed ? "Přegenerovat návrh" : "Vygenerovat návrh ke schválení"}
-              </button>
-            </div>
-
-            {/* NÁHLED VYGENEROVANÉHO JÍDELNÍČKU KE SCHVÁLENÍ */}
-            {proposed && (
-              <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-bold px-1">
-                  <span>Návrh celkem: {proposedTotalKcal + alreadyEaten} kcal (plán {plan.targetKcal} kcal)</span>
-                  <span className="text-emerald-500">Rezerva cca {Math.max(0, plan.targetKcal - proposedTotalKcal - alreadyEaten)} kcal</span>
-                </div>
-
-                {MEAL_SLOTS.filter(s => proposed[s.id]).map(slot => {
-                  const entry = proposed[slot.id];
-                  const kcal = Math.round(entry.recipe.kcal * entry.multiplier);
-                  return (
-                    <div key={slot.id} className={`p-3.5 rounded-2xl border flex items-center justify-between gap-2 ${dark ? "bg-slate-800 border-slate-700" : "bg-white border-slate-200"}`}>
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[11px] font-bold uppercase text-emerald-500">{slot.label}</div>
-                        <div className="font-bold text-sm truncate">{entry.recipe.name}</div>
-                        <div className="text-xs opacity-70">
-                          {entry.multiplier}× porce • {kcal} kcal (B {Math.round(entry.recipe.p * entry.multiplier)}g)
-                        </div>
-                        <button
-                          onClick={() => onOpenRecipe(entry.recipe, entry.multiplier)}
-                          className="mt-1 text-xs font-bold text-sky-500 hover:underline"
-                        >
-                          Zobrazit suroviny & postup
-                        </button>
-                      </div>
-
-                      <button
-                        onClick={() => swapSlotRecipe(slot.id)}
-                        className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 ${
-                          dark ? "bg-slate-900 border-slate-700 hover:bg-slate-700" : "bg-slate-100 border-slate-200 hover:bg-slate-200"
-                        }`}
-                      >
-                        <Icons.Refresh className="w-3.5 h-3.5" />
-                        Vyměnit
-                      </button>
-                    </div>
-                  );
-                })}
-
-                <div className="flex gap-2 pt-2">
-                  <button
-                    onClick={onClose}
-                    className={`flex-1 py-3.5 rounded-2xl border font-bold text-sm ${dark ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-slate-100"}`}
-                  >
-                    Zrušit
-                  </button>
-                  <button
-                    onClick={() => onConfirmPlan(proposed)}
-                    className="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20"
-                  >
-                    <Icons.Check className="w-5 h-5" />
-                    Schválit a vložit do dne
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      );
-    }
-
-    // --- LEDNICE & SPÍŽ ---
-    function FridgeModal({ fridge, pantry, foods, dark, onClose, onUpdateFridge, onUpdatePantry }) {
-      const [input, setInput] = useState("");
-      const [target, setTarget] = useState("fridge"); // fridge | pantry
-
-      const suggestions = useMemo(() => {
-        const q = input.trim().toLowerCase();
-        if (!q) return foods.slice(0, 6).map(f => f.name);
-        return foods.filter(f => f.name.toLowerCase().includes(q)).slice(0, 6).map(f => f.name);
-      }, [input, foods]);
-
-      const addItem = (name) => {
-        const val = name.trim();
-        if (!val) return;
-        if (target === "fridge") {
-          if (!fridge.includes(val)) onUpdateFridge([...fridge, val]);
-        } else {
-          if (!pantry.includes(val)) onUpdatePantry([...pantry, val]);
-        }
-        setInput("");
-      };
-
-      return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div className={`w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl ${dark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-900"}`}>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-extrabold">Lednice & Spíž</h3>
-                <p className="text-xs opacity-65">Lednice se automaticky propisuje do dalšího dne</p>
-              </div>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-500/10">
-                <Icons.X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="flex gap-2 mb-3">
-              <button
-                onClick={() => setTarget("fridge")}
-                className={`flex-1 py-2.5 rounded-xl text-xs font-bold ${target === "fridge" ? "bg-sky-500 text-white" : dark ? "bg-slate-800" : "bg-slate-100"}`}
-              >
-                Lednice ({fridge.length})
-              </button>
-              <button
-                onClick={() => setTarget("pantry")}
-                className={`flex-1 py-2.5 rounded-xl text-xs font-bold ${target === "pantry" ? "bg-amber-500 text-white" : dark ? "bg-slate-800" : "bg-slate-100"}`}
-              >
-                Spíž – stálé zásoby ({pantry.length})
-              </button>
-            </div>
-
-            <div className="flex gap-2 mb-2">
-              <input
-                type="text"
-                value={input}
-                onChange={e => setInput(e.target.value)}
-                onKeyDown={e => e.key === "Enter" && addItem(input)}
-                placeholder="Přidat surovinu..."
-                className={`flex-1 px-3.5 py-2.5 rounded-xl border text-sm ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-              />
-              <button onClick={() => addItem(input)} className="px-4 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs">
-                Přidat
-              </button>
-            </div>
-
-            {/* Našeptávač */}
-            <div className="flex flex-wrap gap-1.5 mb-4">
-              {suggestions.map(s => (
-                <button
-                  key={s}
-                  onClick={() => addItem(s)}
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-100 border-slate-200"}`}
-                >
-                  + {s}
-                </button>
-              ))}
-            </div>
-
-            <div className="space-y-1.5 max-h-60 overflow-y-auto">
-              {(target === "fridge" ? fridge : pantry).map(item => (
-                <div key={item} className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm ${dark ? "bg-slate-800" : "bg-slate-50"}`}>
-                  <span>{item}</span>
-                  <button
-                    onClick={() => {
-                      if (target === "fridge") onUpdateFridge(fridge.filter(x => x !== item));
-                      else onUpdatePantry(pantry.filter(x => x !== item));
-                    }}
-                    className="text-red-500 p-1"
-                  >
-                    <Icons.Trash className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    // --- KUCHAŘKA ---
-    function CookbookView({ cookbook, dark, onOpenRecipe, onInsertRecipe }) {
-      const [slotSelect, setSlotSelect] = useState("lunch");
-      return (
-        <section className="space-y-3">
-          <div className={`rounded-3xl p-4 border ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-extrabold">Moje kuchařka</h2>
-                <p className="text-xs opacity-65">Uložené recepty připravené k vložení do dne</p>
-              </div>
-              <select
-                value={slotSelect}
-                onChange={e => setSlotSelect(e.target.value)}
-                className={`px-3 py-2 rounded-xl border text-xs font-bold ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-              >
-                {MEAL_SLOTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
-              </select>
-            </div>
-          </div>
-
-          {cookbook.map(r => (
-            <div key={r.id} className={`rounded-3xl p-4 border flex items-center justify-between gap-3 ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-              <div className="min-w-0 flex-1">
-                <h3 className="font-bold text-sm">{r.name}</h3>
-                <p className="text-xs opacity-70">{r.kcal} kcal • B {r.p}g • S {r.c}g • T {r.f}g</p>
-                <button
-                  onClick={() => onOpenRecipe(r)}
-                  className="mt-1.5 text-xs font-bold text-emerald-500 hover:underline"
-                >
-                  Zobrazit gramáže surovin a postup
-                </button>
-              </div>
-              <button
-                onClick={() => onInsertRecipe(r, slotSelect, 1)}
-                className="px-3.5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs shrink-0"
-              >
-                Vložit do dne
-              </button>
-            </div>
-          ))}
-        </section>
-      );
-    }
-
-    // --- MŮJ ÚČET & GRAFY MĚŘENÍ ---
-    function AccountView({ user, profile, measurements, plan, dark, onUpdateProfile, onOpenMeasure }) {
-      const [rangeDays, setRangeDays] = useState(90);
-      const [metric, setMetric] = useState("weight");
-
-      const last = measurements[measurements.length - 1] || {};
-      const filteredMeasurements = useMemo(() => {
-        const cutoff = toDateKey(new Date(Date.now() - rangeDays * 86400000));
-        const sub = measurements.filter(m => m.date >= cutoff);
-        return sub.length > 0 ? sub : measurements;
-      }, [measurements, rangeDays]);
-
-      return (
-        <section className="space-y-4">
-          {/* PROFIL & VÝPOČET VÝDEJE */}
-          <div className={`rounded-3xl p-5 border space-y-4 ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-extrabold">Můj účet – {user.name}</h2>
-                <p className="text-xs opacity-65">Výpočet BMR, paušálního výdeje a denního cíle</p>
-              </div>
-              <button
-                onClick={onOpenMeasure}
-                className="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs shadow-md shadow-emerald-500/20"
-              >
-                + Nové měření
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-sm">
-              <div className={`p-3 rounded-2xl ${dark ? "bg-slate-800" : "bg-slate-50"}`}>
-                <div className="text-xs opacity-65">Aktuální váha</div>
-                <div className="text-lg font-extrabold">{profile.weight} kg</div>
-              </div>
-              <div className={`p-3 rounded-2xl ${dark ? "bg-slate-800" : "bg-slate-50"}`}>
-                <div className="text-xs opacity-65">Výška</div>
-                <input
-                  type="number"
-                  value={profile.height}
-                  onChange={e => onUpdateProfile({ height: +e.target.value })}
-                  className="w-20 font-extrabold text-lg bg-transparent outline-none"
-                />
-                <span className="text-xs opacity-65">cm</span>
-              </div>
-              <div className={`p-3 rounded-2xl col-span-2 sm:col-span-1 ${dark ? "bg-slate-800" : "bg-slate-50"}`}>
-                <div className="text-xs opacity-65">Bazální metabolismus</div>
-                <div className="text-lg font-extrabold text-sky-500">{plan.bmr} kcal</div>
-              </div>
-            </div>
-
-            {/* ZPŮSOB ŽIVOTA */}
-            <div>
-              <label className="block text-xs font-bold mb-1.5">Způsob života (paušální výdej {plan.neat} kcal)</label>
-              <select
-                value={profile.activity}
-                onChange={e => onUpdateProfile({ activity: e.target.value })}
-                className={`w-full px-3.5 py-3 rounded-2xl border text-sm font-semibold ${dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"}`}
-              >
-                {ACTIVITY_LEVELS.map(a => (
-                  <option key={a.id} value={a.id}>{a.label} – {a.desc}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* CÍL PROGRAMU */}
-            <div>
-              <label className="block text-xs font-bold mb-1.5">Cíl programu</label>
-              <div className="grid grid-cols-3 gap-2">
-                {GOALS.map(g => (
-                  <button
-                    key={g.id}
-                    onClick={() => onUpdateProfile({ goal: g.id })}
-                    className={`py-2.5 rounded-2xl border text-xs font-bold transition ${
-                      profile.goal === g.id
-                        ? "bg-emerald-500 text-white border-emerald-500"
-                        : dark
-                        ? "bg-slate-800 border-slate-700"
-                        : "bg-slate-50 border-slate-200"
-                    }`}
-                  >
-                    {g.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* PROCENTUÁLNÍ ÚPRAVA PLÁNOVANÉHO PŘÍJMU */}
-            <div className={`p-3.5 rounded-2xl border ${dark ? "bg-slate-800/60 border-slate-700" : "bg-slate-50 border-slate-200"}`}>
-              <div className="flex justify-between items-center text-xs font-bold mb-1">
-                <span>Ruční korekce kalorického příjmu:</span>
-                <span className="text-emerald-500">
-                  {profile.calorieAdjustPct > 0 ? `+${profile.calorieAdjustPct}%` : `${profile.calorieAdjustPct || 0}%`} ({plan.targetKcal} kcal/den)
-                </span>
-              </div>
-              <input
-                type="range"
-                min="-30"
-                max="30"
-                step="1"
-                value={profile.calorieAdjustPct || 0}
-                onChange={e => onUpdateProfile({ calorieAdjustPct: +e.target.value })}
-                className="w-full accent-emerald-500"
-              />
-              <div className="flex justify-between text-[10px] opacity-60">
-                <span>-30 % (méně kcal)</span>
-                <span>0 % (výchozí)</span>
-                <span>+30 % (více kcal)</span>
-              </div>
-            </div>
-
-            {/* POSLEDNÍ TĚLESNÉ MÍRY */}
-            <div>
-              <div className="text-xs font-bold mb-2">Poslední zapsané míry ({last.date ? formatCzShort(last.date) : "—"}):</div>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-center text-xs">
-                {[
-                  { k: "neck", l: "Krk" },
-                  { k: "chest", l: "Hrudník" },
-                  { k: "waist", l: "Pas" },
-                  { k: "hips", l: "Boky" },
-                  { k: "thigh", l: "Stehno" },
-                  { k: "bicep", l: "Biceps" }
-                ].map(m => (
-                  <div key={m.k} className={`p-2 rounded-xl ${dark ? "bg-slate-800" : "bg-slate-100"}`}>
-                    <div className="opacity-65">{m.l}</div>
-                    <div className="font-extrabold">{last[m.k] ?? "—"} cm</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* GRAFY VÝVOJE */}
-          <div className={`rounded-3xl p-5 border space-y-3 ${dark ? "bg-slate-900 border-slate-800" : "bg-white border-slate-200"}`}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-extrabold text-base">Vývoj metrik v čase</h3>
-              <div className="flex gap-1">
-                {[
-                  { d: 14, l: "14 dní" },
-                  { d: 30, l: "Měsíc" },
-                  { d: 90, l: "3 měs." },
-                  { d: 180, l: "Půlrok" },
-                  { d: 365, l: "Rok" }
-                ].map(r => (
-                  <button
-                    key={r.d}
-                    onClick={() => setRangeDays(r.d)}
-                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold ${
-                      rangeDays === r.d ? "bg-emerald-500 text-white" : dark ? "bg-slate-800" : "bg-slate-100"
-                    }`}
-                  >
-                    {r.l}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
-              {[
-                { k: "weight", l: "Váha (kg)" },
-                { k: "waist", l: "Pas (cm)" },
-                { k: "chest", l: "Hrudník (cm)" },
-                { k: "hips", l: "Boky (cm)" },
-                { k: "thigh", l: "Stehno (cm)" },
-                { k: "bicep", l: "Biceps (cm)" },
-                { k: "neck", l: "Krk (cm)" }
-              ].map(m => (
-                <button
-                  key={m.k}
-                  onClick={() => setMetric(m.k)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
-                    metric === m.k ? "bg-sky-500 text-white" : dark ? "bg-slate-800" : "bg-slate-100"
-                  }`}
-                >
-                  {m.l}
-                </button>
-              ))}
-            </div>
-
-            <MetricChart data={filteredMeasurements} metricKey={metric} dark={dark} />
-          </div>
-        </section>
-      );
-    }
-
-    // --- OKNO NOVÉ MĚŘENÍ (PŘEDVYPLNĚNÉ POSLEDNÍMI HODNOTAMI) ---
-    function MeasurementModal({ lastMeasurement, profile, dark, onClose, onSave }) {
-      const [vals, setVals] = useState({
-        weight: lastMeasurement?.weight ?? profile.weight ?? 80,
-        neck: lastMeasurement?.neck ?? 39,
-        chest: lastMeasurement?.chest ?? 100,
-        waist: lastMeasurement?.waist ?? 88,
-        hips: lastMeasurement?.hips ?? 98,
-        thigh: lastMeasurement?.thigh ?? 58,
-        bicep: lastMeasurement?.bicep ?? 35
-      });
-
-      const fields = [
-        { k: "weight", l: "Váha (kg)" },
-        { k: "neck", l: "Krk (cm)" },
-        { k: "chest", l: "Hrudník (cm)" },
-        { k: "waist", l: "Pas (cm)" },
-        { k: "hips", l: "Boky (cm)" },
-        { k: "thigh", l: "Stehno (cm)" },
-        { k: "bicep", l: "Biceps (cm)" }
-      ];
-
-      return (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl ${dark ? "bg-slate-900 text-slate-100" : "bg-white text-slate-900"}`}>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-extrabold">Nové měření</h3>
-                <p className="text-xs opacity-65">Předvyplněny poslední hodnoty – přepiš je ručně</p>
-              </div>
-              <button onClick={onClose} className="p-2 rounded-xl hover:bg-slate-500/10">
-                <Icons.X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 mb-5">
-              {fields.map(f => (
-                <div key={f.k} className={f.k === "weight" ? "col-span-2" : ""}>
-                  <label className="block text-xs font-bold mb-1">{f.l}</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    value={vals[f.k]}
-                    onChange={e => setVals({ ...vals, [f.k]: parseFloat(e.target.value) || 0 })}
-                    className={`w-full px-3.5 py-2.5 rounded-2xl border text-base font-bold ${
-                      dark ? "bg-slate-800 border-slate-700" : "bg-slate-50 border-slate-200"
-                    }`}
-                  />
-                </div>
-              ))}
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={onClose}
-                className={`flex-1 py-3 rounded-2xl border font-bold text-xs ${dark ? "border-slate-700 bg-slate-800" : "border-slate-200 bg-slate-100"}`}
-              >
-                Zrušit
-              </button>
-              <button
-                onClick={() => onSave(vals)}
-                className="flex-1 py-3 rounded-2xl bg-emerald-500 text-white font-bold text-xs"
-              >
-                Uložit a přepočítat plán
-              </button>
-            </div>
-          </div>
-        </div>
-      );
-    }
-
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<App />);
-  </script>
-</body>
-</html>
